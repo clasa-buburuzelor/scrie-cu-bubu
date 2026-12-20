@@ -9,40 +9,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <svg width="0" height="0" class="svg-defs" aria-hidden="true">
-    <symbol id="flower" viewBox="0 0 40 80">
-      <path d="M20 36 V80" stroke="#2f9e44" stroke-width="4" stroke-linecap="round"/>
-      <path d="M20 62 q-14 -2 -16 -14 q12 0 16 14" fill="#40c057"/>
-      <g fill="var(--petal)">
-        <circle cx="20" cy="9" r="9"/><circle cx="31" cy="17" r="9"/><circle cx="27" cy="30" r="9"/>
-        <circle cx="13" cy="30" r="9"/><circle cx="9" cy="17" r="9"/>
-      </g>
-      <circle cx="20" cy="20" r="7" fill="#f59f00"/>
-    </symbol>
-    <symbol id="heart" viewBox="0 0 24 24">
-      <path d="M12 21 C 5 15.5 2 12 2 8 A 5 5 0 0 1 12 6 A 5 5 0 0 1 22 8 C 22 12 19 15.5 12 21 Z" fill="currentColor"/>
-    </symbol>
-    <symbol id="star" viewBox="0 0 24 24">
-      <path d="M12 2 L14.6 8.6 L21.6 9.2 L16.3 13.8 L17.9 20.8 L12 17 L6.1 20.8 L7.7 13.8 L2.4 9.2 L9.4 8.6 Z" fill="currentColor"/>
-    </symbol>
-    <symbol id="wing" viewBox="0 0 100 70">
-      <path d="M100 60 C 70 62 20 55 4 22 C 24 30 30 18 22 8 C 46 20 52 8 50 2 C 70 22 92 34 100 60 Z" fill="#fff" stroke="#a5d8ff" stroke-width="3" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="ladybug" viewBox="0 0 60 60">
-      <circle cx="30" cy="16" r="11" fill="#2b2d42"/>
-      <path d="M24 8 q-4 -7 -10 -6 M36 8 q4 -7 10 -6" stroke="#2b2d42" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <circle cx="30" cy="35" r="21" fill="#e8222b"/>
-      <path d="M30 14 V56" stroke="#2b2d42" stroke-width="2.5"/>
-      <g fill="#2b2d42"><circle cx="20" cy="30" r="4.5"/><circle cx="40" cy="30" r="4.5"/><circle cx="21" cy="44" r="3.5"/><circle cx="39" cy="44" r="3.5"/></g>
-      <circle cx="26" cy="14" r="2.6" fill="#fff"/><circle cx="34" cy="14" r="2.6" fill="#fff"/>
-    </symbol>
-  </svg>
-
+<body class="home theme-spring">
   <div class="sun" aria-hidden="true"><div class="sun-rays"></div><div class="sun-face"></div></div>
   <div class="cloud cloud-one"></div>
   <div class="cloud cloud-two"></div>
-  <div class="cloud cloud-three"></div>
 
   <div class="scenery" aria-hidden="true">
     <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="none">
@@ -50,74 +20,32 @@
       <path d="M0 170 C 140 120 260 130 380 165 S 640 200 760 150 S 930 120 1000 140 V300 H0 Z" fill="#82c91e"/>
       <path d="M0 230 C 180 200 360 215 520 232 S 820 210 1000 222 V300 H0 Z" fill="#66a80f"/>
     </svg>
-    <svg class="flower" style="left:3%;--size:34px;--petal:#ff8fab;animation-delay:-0s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:9%;--size:26px;--petal:#ffd43b;animation-delay:-0.6s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:16%;--size:30px;--petal:#ffffff;animation-delay:-1.1s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:24%;--size:24px;--petal:#b197fc;animation-delay:-0.3s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:31%;--size:32px;--petal:#ff6b6b;animation-delay:-0.9s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:69%;--size:28px;--petal:#ffd43b;animation-delay:-0.2s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:76%;--size:34px;--petal:#ff8fab;animation-delay:-0.8s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:83%;--size:24px;--petal:#ffffff;animation-delay:-0.4s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:90%;--size:30px;--petal:#b197fc;animation-delay:-1.2s" viewBox="0 0 40 80"><use href="#flower"/></svg>
-    <svg class="flower" style="left:96%;--size:26px;--petal:#ff6b6b;animation-delay:-0.5s" viewBox="0 0 40 80"><use href="#flower"/></svg>
   </div>
 
-  <header class="top-bar">
-    <img id="mascotSmall" class="mascot-small" alt="Bubu">
-    <h1 class="title">Scrie cu Bubu!</h1>
-    <div class="send-area">
-      <button id="sendButton" class="send-button" type="button" disabled>
-        <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="4" fill="#fff"/><path d="M3 4 L16 14 L29 4" fill="none" stroke="#e8222b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Trimite lui Bubu</span>
-      </button>
-    </div>
-    <button id="clearButton" class="round-button clear-button" type="button" aria-label="Șterge tot">🧽</button>
-    <button id="fullscreenButton" class="round-button" type="button" aria-label="Ecran întreg"></button>
-    <button id="soundButton" class="round-button" type="button" aria-label="Pornește sau oprește sunetul">🔇</button>
-  </header>
+  <main class="home-main">
+    <header class="home-header">
+      <img class="home-mascot" src="img/bubu.png" alt="Bubu">
+      <h1 class="title">Scrie cu Bubu!</h1>
+    </header>
+    <p class="home-hint">Alege o planșă și scrie-i o scrisoare lui Bubu 💌</p>
 
-  <main class="stage">
-    <div class="paper">
-      <div id="board" class="board writing" aria-live="polite"></div>
-      <svg class="paper-ladybug" viewBox="0 0 60 60" aria-hidden="true"><use href="#ladybug"/></svg>
-    </div>
+    <nav class="menu" aria-label="Alege planșa">
+      <a class="menu-card menu-card-spring" href="scrie-primavara.html">
+        <span class="menu-icon">🌸</span>
+        <span class="menu-title">Pajiștea cu flori</span>
+        <span class="menu-sub">Planșă de primăvară 🌸 · clasa I</span>
+      </a>
+      <a class="menu-card menu-card-christmas" href="scrie-craciun.html">
+        <span class="menu-icon">🎄</span>
+        <span class="menu-title">Scrisoare de Crăciun</span>
+        <span class="menu-sub">Planșă de Crăciun 🎁 · clasa I</span>
+      </a>
+      <a class="menu-card menu-card-winter" href="scrie-iarna.html">
+        <span class="menu-icon">⛄</span>
+        <span class="menu-title">Omul de zăpadă</span>
+        <span class="menu-sub">Planșă de iarnă ❄️ · clasa I</span>
+      </a>
+    </nav>
   </main>
-
-  <div id="clearConfirm" class="confirm hidden" role="dialog" aria-label="Ștergem tot?">
-    <div class="confirm-card">
-      <div class="confirm-sponge" aria-hidden="true">🧽</div>
-      <p class="confirm-text">Ștergem tot?</p>
-      <div class="confirm-buttons">
-        <button id="confirmNoButton" class="confirm-button no" type="button" aria-label="Nu, păstrează">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-        <button id="confirmYesButton" class="confirm-button yes" type="button" aria-label="Da, șterge tot">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="mail" class="mail hidden" aria-hidden="true">
-    <p id="mailBubble" class="mail-bubble">Bubu a primit scrisoarea ta!</p>
-    <img id="mailBubu" class="mail-bubu" alt="">
-    <div id="envelope" class="envelope">
-      <svg class="envelope-wing left" viewBox="0 0 100 70"><use href="#wing"/></svg>
-      <svg class="envelope-wing right" viewBox="0 0 100 70"><use href="#wing"/></svg>
-      <svg class="envelope-back" viewBox="0 0 200 130" preserveAspectRatio="none"><rect width="200" height="130" rx="14" fill="#ff8fa3"/></svg>
-      <div id="envelopeLetters" class="envelope-letters"></div>
-      <svg class="envelope-front" viewBox="0 0 200 130" preserveAspectRatio="none">
-        <path d="M0 14 Q0 0 10 6 L100 74 L0 128 Z" fill="#ffb3c1"/>
-        <path d="M200 14 Q200 0 190 6 L100 74 L200 128 Z" fill="#ffb3c1"/>
-        <path d="M0 130 L100 62 L200 130 Z" fill="#ffc9d4"/>
-      </svg>
-      <svg class="envelope-flap" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M2 2 L100 78 L198 2 Z" fill="#ffd6de" stroke="#ff8fa3" stroke-width="3" stroke-linejoin="round"/></svg>
-      <svg class="envelope-seal" viewBox="0 0 24 24"><use href="#heart"/></svg>
-    </div>
-  </div>
-
-  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
-
-  <script src="script.js"></script>
 </body>
 </html>

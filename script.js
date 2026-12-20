@@ -5,7 +5,10 @@ const MAIL_CELEBRATION_MS = 3400;
 const HEART_COLORS = ["#e8222b", "#ff6b81", "#f783ac", "#ff8fa3", "#d6336c"];
 const SPARKLE_COLORS = ["#ffd43b", "#fff3bf", "#ffe066", "#ffffff", "#ffa8a8"];
 
-const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.free-text";
+// Each board (spring, Christmas, winter...) keeps its own text and its own confetti
+const BOARD_NAME = document.body.dataset.board || "primavara";
+const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.text." + BOARD_NAME;
+const SNOWFLAKE_COUNT = 28;
 
 const MASCOT_IMAGE_PATH = "img/bubu.png";
 
@@ -46,6 +49,7 @@ const clearConfirm = document.getElementById("clearConfirm");
 const sendButton = document.getElementById("sendButton");
 const mail = document.getElementById("mail");
 const mailBubu = document.getElementById("mailBubu");
+const mailBubuImage = document.getElementById("mailBubuImage");
 const mailBubble = document.getElementById("mailBubble");
 const envelope = document.getElementById("envelope");
 const envelopeLetters = document.getElementById("envelopeLetters");
@@ -425,7 +429,7 @@ function handleKey(key) {
 const canvas = document.getElementById("confettiCanvas");
 const canvasContext = canvas.getContext("2d");
 const CONFETTI_COLORS = ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#b197fc", "#f783ac"];
-const CONFETTI_EMOJIS = ["🐞", "⭐", "🌸", "🎈", "💖"];
+const CONFETTI_EMOJIS = (document.body.dataset.confetti || "🐞 ⭐ 🌸 🎈 💖").split(" ");
 const EMOJI_SPRITE_SIZE = 48;
 const FRAME_MS = 1000 / 60; // speeds below are "per frame at 60 fps"
 let particles = [];
@@ -554,7 +558,23 @@ document.addEventListener("click", (event) => {
 window.addEventListener("resize", resizeCanvas);
 
 loadMascot(document.getElementById("mascotSmall"));
-loadMascot(mailBubu);
+loadMascot(mailBubuImage);
+
+// Gentle snowfall on the winter boards: a few flakes moved by the GPU (transform only)
+const snowfall = document.querySelector(".snowfall");
+if (snowfall) {
+  for (let i = 0; i < SNOWFLAKE_COUNT; i++) {
+    const flake = document.createElement("span");
+    flake.className = "flake";
+    const size = randomBetween(4, 11);
+    flake.style.left = randomBetween(0, 100) + "%";
+    flake.style.width = flake.style.height = size + "px";
+    flake.style.setProperty("--drift", randomBetween(-60, 60) + "px");
+    flake.style.animationDuration = randomBetween(9, 18) + "s";
+    flake.style.animationDelay = -randomBetween(0, 18) + "s";
+    snowfall.append(flake);
+  }
+}
 resizeCanvas();
 typedText = loadFreeText();
 renderBoard();

@@ -8,8 +8,35 @@
   --grass-dark: #4fb23a;
   --ladybug-red: #e8222b;
   --sun: #ffd43b;
+  --sun-glow: rgba(255, 212, 59, 0.55);
   --ink: #2b2d42;
+  --env-inside: #ff8fa3;
+  --env-side: #ffb3c1;
+  --env-bottom: #ffc9d4;
+  --env-flap: #ffd6de;
+  --env-seal: var(--ladybug-red);
   --font-main: "Baloo 2", "Arial Rounded MT Bold", "Comic Sans MS", system-ui, sans-serif;
+}
+
+/* ---------- Board themes: only colors and a few still pictures (the paper covers most of the screen) ---------- */
+body.theme-christmas {
+  --sky-top: #0b1d3f;
+  --sky-bottom: #2f5596;
+  --env-inside: #a51d24;
+  --env-side: #d9363e;
+  --env-bottom: #e8555c;
+  --env-flap: #f27a80;
+  --env-seal: #fab005;
+}
+body.theme-winter {
+  --sky-top: #a5d8ff;
+  --sky-bottom: #f1f8ff;
+  --sun: #fff3bf;
+  --sun-glow: rgba(255, 243, 191, 0.6);
+  --env-inside: #4dabf7;
+  --env-side: #8cc8fb;
+  --env-bottom: #b9defd;
+  --env-flap: #dcefff;
 }
 
 * { box-sizing: border-box; }
@@ -26,9 +53,25 @@ body {
   background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 70%);
   overflow: hidden;
 }
+/* Christmas night: little stars painted once into the background */
+body.theme-christmas {
+  background:
+    radial-gradient(circle at 12% 8%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 34% 4%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 58% 10%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 76% 5%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 4% 30%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 96% 34%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 60%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 3% 66%, #fff 0 1.5px, transparent 2.5px),
+    linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 75%);
+}
 
 .hidden { display: none !important; }
 
+.svg-defs { position: absolute; }
+
+/* Still clouds in the strip above the paper */
 .cloud {
   position: fixed;
   width: 140px;
@@ -37,7 +80,6 @@ body {
   border-radius: 50px;
   opacity: 0.9;
   z-index: 0;
-  animation: drift 60s linear infinite;
 }
 .cloud::before, .cloud::after {
   content: "";
@@ -47,13 +89,10 @@ body {
 }
 .cloud::before { width: 60px; height: 60px; top: -28px; left: 22px; }
 .cloud::after { width: 46px; height: 46px; top: -20px; left: 70px; }
-.cloud-one { top: 14%; left: -160px; }
-.cloud-two { top: 30%; left: -160px; animation-delay: -30s; transform: scale(0.7); }
-.cloud-three { top: 6%; left: -160px; animation-duration: 85s; animation-delay: -55s; transform: scale(0.5); opacity: 0.75; }
+.cloud-one { top: 48px; left: 2%; scale: 0.8; }
+.cloud-two { top: 40px; right: 16%; scale: 0.55; opacity: 0.8; }
 
-.svg-defs { position: absolute; }
-
-/* Sun: slowly turning rays and a smiling face */
+/* Sun with a smiling face (still picture) */
 .sun {
   position: fixed;
   top: -40px;
@@ -66,9 +105,8 @@ body {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: repeating-conic-gradient(rgba(255, 212, 59, 0.55) 0 10deg, transparent 10deg 30deg);
+  background: repeating-conic-gradient(var(--sun-glow) 0 10deg, transparent 10deg 30deg);
   mask: radial-gradient(circle, transparent 40%, #000 41%, #000 60%, transparent 70%);
-  animation: spin 40s linear infinite;
 }
 .sun-face {
   position: absolute;
@@ -80,7 +118,7 @@ body {
     radial-gradient(circle at 30% 62%, rgba(255, 143, 163, 0.8) 0 7px, transparent 8px),
     radial-gradient(circle at 70% 62%, rgba(255, 143, 163, 0.8) 0 7px, transparent 8px),
     var(--sun);
-  box-shadow: 0 0 0 10px rgba(255, 212, 59, 0.35), 0 0 60px rgba(255, 212, 59, 0.8);
+  box-shadow: 0 0 0 10px var(--sun-glow), 0 0 60px var(--sun-glow);
 }
 .sun-face::after {
   content: "";
@@ -94,11 +132,63 @@ body {
   border-radius: 0 0 40px 40px;
 }
 
-@keyframes spin {
-  to { rotate: 360deg; }
+/* Christmas: a moon and a garland of lights across the top */
+.moon {
+  position: fixed;
+  top: 18px;
+  right: 3%;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #fff9db;
+  box-shadow: inset -14px -6px 0 #ffe8a1, 0 0 40px rgba(255, 249, 219, 0.6);
+  z-index: 0;
+}
+.garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  display: flex;
+  justify-content: space-around;
+  z-index: 0;
+  pointer-events: none;
+}
+.garland::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  border-top: 2px solid #1b5e20;
+}
+.bulb {
+  position: relative;
+  top: 5px;
+  width: 11px;
+  height: 17px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  box-shadow: 0 0 10px var(--bulb);
+  animation: twinkle 2s ease-in-out infinite;
+}
+.bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #495057;
 }
 
-/* Rolling hills with swaying flowers at the bottom of the screen */
+@keyframes twinkle {
+  50% { opacity: 0.45; }
+}
+
+/* Hills at the bottom (and trees, a snowman...): drawn once, never animated */
 .scenery {
   position: fixed;
   left: 0;
@@ -109,22 +199,32 @@ body {
   pointer-events: none;
 }
 .hills { position: absolute; inset: 0; width: 100%; height: 100%; }
-.flower {
+.scene-item { position: absolute; bottom: 1vh; }
+.tree-left { left: -10px; width: 130px; height: 184px; }
+.tree-right { right: -16px; width: 110px; height: 156px; }
+.pine-left { left: -6px; width: 100px; height: 162px; }
+.pine-left-small { left: 70px; bottom: 6vh; width: 64px; height: 104px; }
+.snowman-right { right: -8px; width: 110px; height: 165px; }
+
+/* Snowfall: a few white dots moved only with transform (cheap for the computer) */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 0; /* behind the paper: the snow never covers the letters */
+  overflow: hidden;
+  pointer-events: none;
+}
+.flake {
   position: absolute;
-  bottom: 2vh;
-  width: var(--size);
-  height: calc(var(--size) * 2);
-  transform-origin: 50% 100%;
-  animation: sway 4s ease-in-out infinite;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: fall linear infinite;
 }
 
-@keyframes sway {
-  0%, 100% { rotate: -5deg; }
-  50% { rotate: 5deg; }
-}
-
-@keyframes drift {
-  to { translate: calc(100vw + 340px) 0; }
+@keyframes fall {
+  to { transform: translate(var(--drift), calc(100vh + 24px)); }
 }
 
 /* Header */
@@ -166,6 +266,7 @@ body {
   box-shadow: 0 5px 0 #c9d6df;
 }
 .round-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9d6df; }
+.home-button { text-decoration: none; }
 
 @keyframes wiggle {
   0%, 100% { rotate: -6deg; }
@@ -239,7 +340,7 @@ body {
   width: 100%;
   display: flex;
 }
-.paper-ladybug {
+.paper-deco {
   position: absolute;
   top: -22px;
   right: 26px;
@@ -247,8 +348,8 @@ body {
   height: 54px;
   rotate: 18deg;
   filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
-  animation: crawl 6s ease-in-out infinite;
 }
+.theme-spring .paper-deco { animation: crawl 6s ease-in-out infinite; } /* only the ladybug crawls */
 
 @keyframes crawl {
   0%, 70%, 100% { translate: 0 0; rotate: 18deg; }
@@ -393,16 +494,30 @@ body {
 }
 
 /* While the letter flies, the scenery behind the overlay stands still: all the power goes to the animation */
-.mail-open :is(.cloud, .sun-rays, .flower, .paper-ladybug, .mascot-small, .send-button) { animation-play-state: paused; }
+.mail-open :is(.flake, .bulb, .paper-deco, .mascot-small, .send-button) { animation-play-state: paused; }
 
 .mail-bubu {
   position: absolute;
   right: 5vw;
   bottom: 6vh;
   width: min(26vw, 36vh, 320px);
-  height: auto;
   filter: drop-shadow(0 10px 12px rgba(43, 45, 66, 0.35));
 }
+.mail-bubu img { display: block; width: 100%; height: auto; }
+/* A Santa hat or a wool hat on Bubu's head, on the winter boards */
+.bubu-hat {
+  position: absolute;
+  left: 20%;
+  top: -6%;
+  width: 60%;
+  rotate: -10deg;
+}
+
+/* Envelope colors come from the board theme */
+.env-inside { fill: var(--env-inside); }
+.env-side { fill: var(--env-side); }
+.env-bottom { fill: var(--env-bottom); }
+.env-flap { fill: var(--env-flap); stroke: var(--env-inside); }
 
 .envelope {
   --env-width: min(300px, 46vw, 46vh);
@@ -439,7 +554,7 @@ body {
   width: 26%;
   height: 26%;
   z-index: 5;
-  color: var(--ladybug-red);
+  color: var(--env-seal);
   translate: -50% -60%;
   scale: 0;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
@@ -504,8 +619,68 @@ body {
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .mascot-small, .sun-rays, .flower, .paper-ladybug, .send-button { animation: none; }
+  .mascot-small, .paper-deco, .send-button, .bulb, .menu-icon { animation: none; }
+  .snowfall { display: none; }
 }
+
+/* ---------- Home page: one card per board ---------- */
+body.home {
+  height: auto;
+  min-height: 100dvh;
+  overflow: auto;
+}
+.home-main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1040px;
+  padding: 28px 24px 48px;
+  text-align: center;
+}
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.home-mascot { width: 96px; height: 96px; object-fit: contain; animation: wiggle 3s ease-in-out infinite; }
+.home-hint {
+  margin: 6px 0 22px;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  font-weight: 800;
+  color: #1864ab;
+  text-shadow: 0 2px 0 #fff;
+}
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+.menu-card {
+  --card: #fff8d6;
+  --card-border: var(--grass-dark);
+  --card-shadow: #1f6a2a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 22px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--card);
+  border: 5px solid var(--card-border);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 var(--card-shadow), 0 12px 24px rgba(43, 45, 66, 0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.menu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 0 var(--card-shadow), 0 16px 28px rgba(43, 45, 66, 0.25); }
+.menu-card:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--card-shadow); }
+.menu-card:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+.menu-card-christmas { --card: #fff0f0; --card-border: #c92a2a; --card-shadow: #7d1a1f; }
+.menu-card-winter { --card: #e8f5ff; --card-border: #3a7bd5; --card-shadow: #24518f; }
+.menu-icon { font-size: 4rem; line-height: 1.1; animation: wiggle 2.4s ease-in-out infinite; }
+.menu-title { font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: #e8222b; }
+.menu-sub { font-size: 1.05rem; font-weight: 600; color: #495057; }
 
 /* Narrow screens: the send button gets its own row under the title */
 @media (max-width: 900px) {
@@ -518,5 +693,5 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   .round-button { width: 46px; height: 46px; font-size: 1.4rem; }
   .sun { width: 120px; height: 120px; top: -50px; right: -50px; }
   .clear-button { margin-right: 0; }
-  .paper-ladybug { width: 40px; height: 40px; top: -16px; }
+  .paper-deco { width: 40px; height: 40px; top: -16px; }
 }
