@@ -15,6 +15,7 @@ const WORDS = [
 
 const SECRET_WORD = "BUBU";
 const SURPRISE_DURATION_MS = 7000;
+const CLEAR_ANIMATION_MS = 450;
 const NEXT_WORD_DELAY_MS = 2600;
 
 const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.free-text";
@@ -62,6 +63,7 @@ const wordPicture = document.getElementById("wordPicture");
 const surprise = document.getElementById("surprise");
 const soundButton = document.getElementById("soundButton");
 const fullscreenButton = document.getElementById("fullscreenButton");
+const clearButton = document.getElementById("clearButton");
 const freeModeButton = document.getElementById("freeModeButton");
 const wordModeButton = document.getElementById("wordModeButton");
 
@@ -96,6 +98,10 @@ function playKeySound() {
 
 function playWrongSound() {
   playTone(180, 0.25, "sawtooth");
+}
+
+function playClearSound() {
+  [784, 659, 523, 392].forEach((note, i) => playTone(note, 0.12, "triangle", i * 0.07));
 }
 
 function playCelebrationSound() {
@@ -197,10 +203,25 @@ function setMode(newMode) {
   typedText = mode === "free" ? loadFreeText() : "";
   inputLocked = false;
   freeModeButton.classList.toggle("active", mode === "free");
+  clearButton.classList.toggle("hidden", mode !== "free");
   wordModeButton.classList.toggle("active", mode === "word");
   wordPicture.classList.toggle("hidden", mode !== "word");
   helperText.textContent = mode === "free" ? HELPER_FREE : HELPER_WORD;
   showWord();
+}
+
+// The sponge wipes the whole board at once: the letters spin away, then a fresh page
+function clearFreeText() {
+  if (mode !== "free" || inputLocked || typedText === "") return;
+  inputLocked = true;
+  playClearSound();
+  board.classList.add("clearing");
+  setTimeout(() => {
+    board.classList.remove("clearing");
+    typedText = "";
+    inputLocked = false;
+    renderBoard();
+  }, CLEAR_ANIMATION_MS);
 }
 
 function showWord() {
@@ -391,8 +412,14 @@ if (document.fullscreenEnabled) {
   fullscreenButton.classList.add("hidden"); // e.g. iPhone Safari has no full screen for pages
 }
 
+clearButton.addEventListener("click", clearFreeText);
 freeModeButton.addEventListener("click", () => setMode("free"));
 wordModeButton.addEventListener("click", () => setMode("word"));
+// A clicked button must not keep the focus: the next Space or Enter would press it again
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) button.blur();
+});
 window.addEventListener("resize", () => {
   resizeCanvas();
   if (mode === "free") fitBoard();

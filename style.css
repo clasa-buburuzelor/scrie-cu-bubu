@@ -88,7 +88,13 @@ body {
   display: grid;
   place-items: center;
   cursor: pointer;
+  flex-shrink: 0;
   box-shadow: 0 5px 0 #c9d6df;
+}
+@media (max-width: 520px) {
+  .top-bar { gap: 8px; padding: 10px 10px 0; }
+  .mascot-small { width: 52px; height: 52px; }
+  .round-button { width: 46px; height: 46px; font-size: 1.4rem; }
 }
 .round-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9d6df; }
 
@@ -202,6 +208,11 @@ body {
 }
 .tile.next { animation: pulse 1s ease-in-out infinite; background: #fff8d6; }
 
+.board.clearing .tile { animation: wipe 0.45s ease-in forwards; }
+
+@keyframes wipe {
+  to { scale: 0; rotate: 200deg; opacity: 0; }
+}
 @keyframes pop {
   from { scale: 0.2; rotate: -15deg; }
   to { scale: 1; rotate: 0deg; }
