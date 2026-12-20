@@ -64,6 +64,7 @@ const surprise = document.getElementById("surprise");
 const soundButton = document.getElementById("soundButton");
 const fullscreenButton = document.getElementById("fullscreenButton");
 const clearButton = document.getElementById("clearButton");
+const clearConfirm = document.getElementById("clearConfirm");
 const freeModeButton = document.getElementById("freeModeButton");
 const wordModeButton = document.getElementById("wordModeButton");
 
@@ -208,6 +209,21 @@ function setMode(newMode) {
   wordPicture.classList.toggle("hidden", mode !== "word");
   helperText.textContent = mode === "free" ? HELPER_FREE : HELPER_WORD;
   showWord();
+}
+
+// Before wiping, ask with two big picture buttons (check / cross) that even non-readers understand
+function askToClear() {
+  if (mode !== "free" || inputLocked || typedText === "") return;
+  inputLocked = true;
+  clearConfirm.classList.remove("hidden");
+  playTone(659, 0.15, "triangle");
+}
+
+function closeClearConfirm(shouldClear) {
+  if (clearConfirm.classList.contains("hidden")) return;
+  clearConfirm.classList.add("hidden");
+  inputLocked = false;
+  if (shouldClear) clearFreeText();
 }
 
 // The sponge wipes the whole board at once: the letters spin away, then a fresh page
@@ -387,6 +403,7 @@ document.addEventListener("keydown", (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === " " || event.key === "Backspace" || event.key === "Enter") event.preventDefault();
   if (event.repeat && event.key !== "Backspace") return;
+  if (event.key === "Escape") closeClearConfirm(false);
   handleKey(event.key);
 });
 
@@ -412,7 +429,12 @@ if (document.fullscreenEnabled) {
   fullscreenButton.classList.add("hidden"); // e.g. iPhone Safari has no full screen for pages
 }
 
-clearButton.addEventListener("click", clearFreeText);
+clearButton.addEventListener("click", askToClear);
+document.getElementById("confirmYesButton").addEventListener("click", () => closeClearConfirm(true));
+document.getElementById("confirmNoButton").addEventListener("click", () => closeClearConfirm(false));
+clearConfirm.addEventListener("click", (event) => {
+  if (event.target === clearConfirm) closeClearConfirm(false); // a click beside the card keeps the text
+});
 freeModeButton.addEventListener("click", () => setMode("free"));
 wordModeButton.addEventListener("click", () => setMode("word"));
 // A clicked button must not keep the focus: the next Space or Enter would press it again

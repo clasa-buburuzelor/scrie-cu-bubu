@@ -37,6 +37,21 @@
     <p class="surprise-text">Bravo! Ai găsit-o pe Bubu!</p>
   </div>
 
+  <div id="clearConfirm" class="confirm hidden" role="dialog" aria-label="Ștergem tot?">
+    <div class="confirm-card">
+      <div class="confirm-sponge" aria-hidden="true">🧽</div>
+      <p class="confirm-text">Ștergem tot?</p>
+      <div class="confirm-buttons">
+        <button id="confirmNoButton" class="confirm-button no" type="button" aria-label="Nu, păstrează">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <button id="confirmYesButton" class="confirm-button yes" type="button" aria-label="Da, șterge tot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
 
   <script src="script.js"></script>

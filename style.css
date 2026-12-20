@@ -259,6 +259,47 @@ body {
   to { scale: 1; translate: 0 0; }
 }
 
+/* Clear confirmation: understood from pictures alone */
+.confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(43, 45, 66, 0.45);
+}
+.confirm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 36px 32px;
+  border-radius: 36px;
+  background: #fff;
+  box-shadow: 0 10px 0 #c9d6df;
+  animation: bounce-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.confirm-sponge { font-size: clamp(4rem, 12vw, 6.5rem); line-height: 1; animation: wiggle 1.2s ease-in-out infinite; }
+.confirm-text { margin: 0 0 10px; font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800; }
+.confirm-buttons { display: flex; gap: clamp(24px, 6vw, 56px); }
+.confirm-button {
+  width: clamp(96px, 20vw, 140px);
+  height: clamp(96px, 20vw, 140px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+.confirm-button svg { width: 58%; height: 58%; }
+.confirm-button.no { background: var(--ladybug-red); box-shadow: 0 8px 0 #a3151c; }
+.confirm-button.yes { background: #2f9e44; box-shadow: 0 8px 0 #1f6e2f; }
+.confirm-button:hover { scale: 1.06; }
+.confirm-button:active { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+
 .confetti-canvas {
   position: fixed;
   inset: 0;
