@@ -17,6 +17,9 @@ const SECRET_WORD = "BUBU";
 const SURPRISE_DURATION_MS = 7000;
 const NEXT_WORD_DELAY_MS = 2600;
 
+const MIN_TILE_SCALE = 0.4;
+const TILE_SCALE_STEP = 0.05;
+
 const MASCOT_IMAGE_PATH = "img/bubu.png";
 
 const TILE_COLORS = ["#ff6b6b", "#f08c00", "#2f9e44", "#1c7ed6", "#7048e8", "#d6336c"];
@@ -117,9 +120,12 @@ function renderBoard() {
       const isNewest = index === typedText.length - 1;
       board.append(createTile(character, index, isNewest ? "new" : ""));
     });
+    fitBoard();
     board.scrollTop = board.scrollHeight; // always follow the newest letter
     return;
   }
+
+  board.style.removeProperty("--tile-scale");
 
   const target = WORDS[wordIndex].text;
   [...target].forEach((character, index) => {
@@ -128,6 +134,16 @@ function renderBoard() {
     const classes = isTyped ? (index === typedText.length - 1 ? "new" : "") : "empty" + (isNext ? " next" : "");
     board.append(createTile(character, index, classes));
   });
+}
+
+// Shrink the letters step by step until the whole message fits on the board
+function fitBoard() {
+  let scale = 1;
+  board.style.setProperty("--tile-scale", scale);
+  while (board.scrollHeight > board.clientHeight && scale > MIN_TILE_SCALE) {
+    scale = Math.max(MIN_TILE_SCALE, scale - TILE_SCALE_STEP);
+    board.style.setProperty("--tile-scale", scale);
+  }
 }
 
 function setMode(newMode) {
@@ -313,7 +329,10 @@ soundButton.addEventListener("click", () => {
 });
 freeModeButton.addEventListener("click", () => setMode("free"));
 wordModeButton.addEventListener("click", () => setMode("word"));
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => {
+  resizeCanvas();
+  if (mode === "free") fitBoard();
+});
 
 loadMascot(document.getElementById("mascotSmall"));
 loadMascot(document.getElementById("bubuImage"));
