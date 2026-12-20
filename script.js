@@ -20,9 +20,6 @@ const NEXT_WORD_DELAY_MS = 2600;
 
 const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.free-text";
 
-const MIN_TILE_SCALE = 0.4;
-const TILE_SCALE_STEP = 0.05;
-
 const MASCOT_IMAGE_PATH = "img/bubu.png";
 
 const TILE_COLORS = ["#ff6b6b", "#f08c00", "#2f9e44", "#1c7ed6", "#7048e8", "#d6336c"];
@@ -131,12 +128,9 @@ function renderBoard() {
   if (mode === "free") {
     saveFreeText();
     renderFreeText();
-    fitBoard();
     board.scrollTop = board.scrollHeight; // always follow the newest letter
     return;
   }
-
-  board.style.removeProperty("--tile-scale");
 
   const target = WORDS[wordIndex].text;
   [...target].forEach((character, index) => {
@@ -187,16 +181,6 @@ function renderFreeText() {
   // The blinking cursor shows where the next letter will appear; inside a word it stays with it
   const cursor = createTile("", typedText.length, "cursor");
   (word || board).append(cursor);
-}
-
-// Shrink the letters step by step until the whole message fits on the board
-function fitBoard() {
-  let scale = 1;
-  board.style.setProperty("--tile-scale", scale);
-  while (board.scrollHeight > board.clientHeight && scale > MIN_TILE_SCALE) {
-    scale = Math.max(MIN_TILE_SCALE, scale - TILE_SCALE_STEP);
-    board.style.setProperty("--tile-scale", scale);
-  }
 }
 
 function setMode(newMode) {
@@ -442,10 +426,7 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (button) button.blur();
 });
-window.addEventListener("resize", () => {
-  resizeCanvas();
-  if (mode === "free") fitBoard();
-});
+window.addEventListener("resize", resizeCanvas);
 
 loadMascot(document.getElementById("mascotSmall"));
 loadMascot(document.getElementById("bubuImage"));

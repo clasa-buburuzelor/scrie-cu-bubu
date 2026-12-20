@@ -162,6 +162,7 @@ body {
   background: rgba(255, 255, 255, 0.55);
 }
 .board.writing {
+  --tile-scale: 0.62; /* one fixed size: letters never change while writing */
   flex: 1;
   min-height: 0;
   justify-content: flex-start;
@@ -177,7 +178,7 @@ body {
   80% { translate: 6px 0; }
 }
 
-/* --tile-scale shrinks the letters in free mode so a long message stays visible */
+/* --tile-scale makes the letters smaller in free mode, where children write whole sentences */
 .word {
   display: flex;
   flex-wrap: wrap; /* only a word longer than a whole line breaks */
