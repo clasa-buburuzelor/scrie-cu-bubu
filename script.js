@@ -16,6 +16,9 @@ const WORDS = [
 const SECRET_WORD = "BUBU";
 const SURPRISE_DURATION_MS = 7000;
 const CLEAR_ANIMATION_MS = 450;
+const MAIL_CELEBRATION_MS = 3400;
+const HEART_COLORS = ["#e8222b", "#ff6b81", "#f783ac", "#ff8fa3", "#d6336c"];
+const SPARKLE_COLORS = ["#ffd43b", "#fff3bf", "#ffe066", "#ffffff", "#ffa8a8"];
 const NEXT_WORD_DELAY_MS = 2600;
 
 const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.free-text";
@@ -62,6 +65,12 @@ const soundButton = document.getElementById("soundButton");
 const fullscreenButton = document.getElementById("fullscreenButton");
 const clearButton = document.getElementById("clearButton");
 const clearConfirm = document.getElementById("clearConfirm");
+const sendButton = document.getElementById("sendButton");
+const mail = document.getElementById("mail");
+const mailBubu = document.getElementById("mailBubu");
+const mailBubble = document.getElementById("mailBubble");
+const envelope = document.getElementById("envelope");
+const envelopeLetters = document.getElementById("envelopeLetters");
 const freeModeButton = document.getElementById("freeModeButton");
 const wordModeButton = document.getElementById("wordModeButton");
 
@@ -102,6 +111,22 @@ function playClearSound() {
   [784, 659, 523, 392].forEach((note, i) => playTone(note, 0.12, "triangle", i * 0.07));
 }
 
+function playSweep(fromFrequency, toFrequency, duration, delay = 0) {
+  if (!soundEnabled) return;
+  audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+  const start = audioContext.currentTime + delay;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(fromFrequency, start);
+  oscillator.frequency.exponentialRampToValueAtTime(toFrequency, start + duration);
+  gain.gain.setValueAtTime(0.12, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  oscillator.connect(gain).connect(audioContext.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration);
+}
+
 function playCelebrationSound() {
   [523, 659, 784, 1047, 784, 1047, 1319].forEach((note, i) => playTone(note, 0.22, "triangle", i * 0.11));
 }
@@ -127,6 +152,7 @@ function renderBoard() {
 
   if (mode === "free") {
     saveFreeText();
+    sendButton.disabled = !/[\p{L}\p{N}]/u.test(typedText); // nothing to send yet
     renderFreeText();
     board.scrollTop = board.scrollHeight; // always follow the newest letter
     return;
@@ -189,6 +215,7 @@ function setMode(newMode) {
   inputLocked = false;
   freeModeButton.classList.toggle("active", mode === "free");
   clearButton.classList.toggle("hidden", mode !== "free");
+  sendButton.classList.toggle("hidden", mode !== "free");
   wordModeButton.classList.toggle("active", mode === "word");
   wordPicture.classList.toggle("hidden", mode !== "word");
   helperText.textContent = mode === "free" ? HELPER_FREE : HELPER_WORD;
@@ -208,6 +235,191 @@ function closeClearConfirm(shouldClear) {
   clearConfirm.classList.add("hidden");
   inputLocked = false;
   if (shouldClear) clearFreeText();
+}
+
+// ---------- Letter to Bubu ----------
+// The letters fly into an envelope, the envelope grows wings and flies to Bubu, Bubu celebrates
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const randomBetween = (min, max) => min + Math.random() * (max - min);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+function centerOf(element) {
+  const rect = element.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+function makeIcon(symbolId, className, color, size) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", className);
+  svg.style.color = color;
+  svg.style.width = svg.style.height = size + "px";
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "#" + symbolId);
+  svg.append(use);
+  return svg;
+}
+
+// Small icon placed with its center on (x, y), animated, then removed
+function burstIcon(symbolId, color, size, x, y, keyframes, options) {
+  const icon = makeIcon(symbolId, "mail-particle", color, size);
+  icon.style.left = x - size / 2 + "px";
+  icon.style.top = y - size / 2 + "px";
+  mail.append(icon);
+  icon.animate(keyframes, options).finished.then(() => icon.remove());
+}
+
+function resetMail() {
+  [mail, mailBubu, mailBubble, envelope].forEach((element) => element.getAnimations().forEach((animation) => animation.cancel()));
+  mail.querySelectorAll(".mail-particle").forEach((particle) => particle.remove());
+  envelopeLetters.replaceChildren();
+  envelope.classList.remove("sealed", "flying");
+  envelope.style.visibility = "";
+  mailBubble.classList.remove("show");
+}
+
+async function flyLettersIntoEnvelope() {
+  const boardRect = board.getBoundingClientRect();
+  const envelopeRect = envelope.getBoundingClientRect();
+  const tileScale = getComputedStyle(board).getPropertyValue("--tile-scale") || "1";
+  // Only the letters the child can see on the board fly; the rest are already "inside"
+  const tiles = [...board.querySelectorAll(".tile:not(.cursor):not(.space):not(.line-break)")].filter((tile) => {
+    const rect = tile.getBoundingClientRect();
+    return rect.bottom > boardRect.top && rect.top < boardRect.bottom;
+  });
+  const step = Math.min(90, 1300 / Math.max(tiles.length, 1));
+  const mouth = { x: envelopeRect.width / 2, y: envelopeRect.height * 0.55 };
+
+  const flights = tiles.map((tile, index) => {
+    const rect = tile.getBoundingClientRect();
+    const flyer = tile.cloneNode(true);
+    flyer.classList.remove("new");
+    flyer.classList.add("flying-letter");
+    flyer.style.setProperty("--tile-scale", tileScale);
+    flyer.style.left = rect.left - envelopeRect.left + "px";
+    flyer.style.top = rect.top - envelopeRect.top + "px";
+    flyer.style.width = rect.width + "px";
+    flyer.style.height = rect.height + "px";
+    envelopeLetters.append(flyer);
+    tile.style.visibility = "hidden";
+
+    const dx = mouth.x - (rect.left - envelopeRect.left + rect.width / 2);
+    const dy = mouth.y - (rect.top - envelopeRect.top + rect.height / 2);
+    const spin = randomBetween(-40, 40);
+    const delay = index * step;
+    setTimeout(() => playTone(PENTATONIC_NOTES[index % PENTATONIC_NOTES.length], 0.12, "triangle"), delay + 450);
+    return flyer.animate(
+      [
+        { transform: "translate(0, 0) rotate(0deg) scale(1)" },
+        { transform: `translate(0, -18px) rotate(${-spin / 3}deg) scale(1.12)`, offset: 0.15 },
+        { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 140}px) rotate(${spin}deg) scale(0.75)`, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy + 40}px) rotate(${spin * 2}deg) scale(0.3)` },
+      ],
+      { duration: 850, delay, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "forwards" },
+    ).finished;
+  });
+
+  await Promise.all(flights);
+  envelopeLetters.replaceChildren();
+}
+
+async function flyEnvelopeToBubu() {
+  const from = centerOf(envelope);
+  const to = centerOf(mailBubu);
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  envelope.classList.add("flying");
+  playSweep(300, 1200, 1.3);
+
+  const sparkles = setInterval(() => {
+    const { x, y } = centerOf(envelope);
+    const size = randomBetween(14, 30);
+    burstIcon("star", pick(SPARKLE_COLORS), size, x + randomBetween(-30, 30), y + randomBetween(-20, 20),
+      [{ transform: "scale(1) rotate(0deg)", opacity: 1 }, { transform: `translateY(${randomBetween(20, 60)}px) scale(0) rotate(180deg)`, opacity: 0 }],
+      { duration: 800, easing: "ease-out" });
+  }, 45);
+
+  await envelope.animate(
+    [
+      { transform: "translate(0, 0) rotate(0deg) scale(1)" },
+      { transform: "translate(0, -30px) rotate(-6deg) scale(1.05)", offset: 0.15 },
+      { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 220}px) rotate(10deg) scale(0.8)`, offset: 0.55 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(-12deg) scale(0.2)` },
+    ],
+    { duration: 1500, easing: "ease-in-out", fill: "forwards" },
+  ).finished;
+
+  clearInterval(sparkles);
+  envelope.style.visibility = "hidden";
+}
+
+function celebrateWithBubu() {
+  playCelebrationSound();
+  mailBubu.animate(
+    [
+      { transform: "translateY(0) scale(1, 1)" },
+      { transform: "translateY(0) scale(1.15, 0.85)", offset: 0.15 },
+      { transform: "translateY(-90px) scale(0.92, 1.1) rotate(-8deg)", offset: 0.45 },
+      { transform: "translateY(0) scale(1.1, 0.9)", offset: 0.75 },
+      { transform: "translateY(0) scale(1, 1)" },
+    ],
+    { duration: 900, iterations: 2, easing: "ease-in-out" },
+  );
+
+  const { x, y } = centerOf(mailBubu);
+  for (let i = 0; i < 18; i++) {
+    const size = randomBetween(26, 56);
+    burstIcon("heart", pick(HEART_COLORS), size, x + randomBetween(-30, 30), y,
+      [
+        { transform: "translate(0, 0) scale(0.2)", opacity: 1 },
+        { transform: `translate(${randomBetween(-260, 120)}px, ${randomBetween(-380, -140)}px) scale(1) rotate(${randomBetween(-30, 30)}deg)`, opacity: 1, offset: 0.7 },
+        { transform: `translate(${randomBetween(-300, 140)}px, ${randomBetween(-440, -200)}px) scale(0.8)`, opacity: 0 },
+      ],
+      { duration: randomBetween(1400, 2200), delay: i * 60, easing: "cubic-bezier(0.2, 0.8, 0.4, 1)" });
+  }
+
+  mailBubble.classList.add("show");
+  launchConfetti(140);
+  setTimeout(() => launchConfetti(100), 900);
+}
+
+async function sendLetterToBubu() {
+  if (mode !== "free" || inputLocked || sendButton.disabled) return;
+  inputLocked = true;
+  resetMail();
+  mail.classList.remove("hidden");
+
+  // 1. Bubu comes in from the side and an open envelope appears
+  mailBubu.animate([{ transform: "translateX(140%) rotate(20deg)" }, { transform: "translateX(0) rotate(0deg)" }],
+    { duration: 800, easing: "cubic-bezier(0.3, 1.4, 0.5, 1)" });
+  playSweep(500, 900, 0.3);
+  await envelope.animate([{ transform: "scale(0) rotate(-20deg)" }, { transform: "scale(1) rotate(0deg)" }],
+    { duration: 500, easing: "cubic-bezier(0.3, 1.6, 0.5, 1)" }).finished;
+
+  // 2. Every letter jumps from the paper into the envelope
+  await flyLettersIntoEnvelope();
+
+  // 3. The flap closes and a heart seals the letter; the paper is now empty
+  envelope.classList.add("sealed");
+  playTone(440, 0.12, "triangle", 0.2);
+  playTone(880, 0.18, "triangle", 0.45);
+  typedText = "";
+  renderBoard();
+  await sleep(800);
+
+  // 4. The envelope grows wings and flies to Bubu
+  await flyEnvelopeToBubu();
+
+  // 5. Bubu catches it and celebrates; a click ends the party early
+  celebrateWithBubu();
+  await Promise.race([sleep(MAIL_CELEBRATION_MS), new Promise((resolve) => (mail.onclick = resolve))]);
+  mail.onclick = null;
+
+  await mail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }).finished;
+  mail.classList.add("hidden");
+  resetMail();
+  inputLocked = false;
 }
 
 // The sponge wipes the whole board at once: the letters spin away, then a fresh page
@@ -414,6 +626,7 @@ if (document.fullscreenEnabled) {
 }
 
 clearButton.addEventListener("click", askToClear);
+sendButton.addEventListener("click", sendLetterToBubu);
 document.getElementById("confirmYesButton").addEventListener("click", () => closeClearConfirm(true));
 document.getElementById("confirmNoButton").addEventListener("click", () => closeClearConfirm(false));
 clearConfirm.addEventListener("click", (event) => {
@@ -430,5 +643,6 @@ window.addEventListener("resize", resizeCanvas);
 
 loadMascot(document.getElementById("mascotSmall"));
 loadMascot(document.getElementById("bubuImage"));
+loadMascot(mailBubu);
 resizeCanvas();
 setMode("free");
