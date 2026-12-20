@@ -232,7 +232,8 @@ async function flyLettersIntoEnvelope() {
     return rect.bottom > boardRect.top && rect.top < boardRect.bottom;
   });
   const step = Math.min(90, 1300 / Math.max(tiles.length, 1));
-  const mouth = { x: envelopeRect.width / 2, y: envelopeRect.height * 0.55 };
+  const width = envelopeRect.width;
+  const height = envelopeRect.height;
 
   const flights = tiles.map((tile, index) => {
     const rect = tile.getBoundingClientRect();
@@ -247,19 +248,26 @@ async function flyLettersIntoEnvelope() {
     envelopeLetters.append(flyer);
     tile.style.visibility = "hidden";
 
-    const dx = mouth.x - (rect.left - envelopeRect.left + rect.width / 2);
-    const dy = mouth.y - (rect.top - envelopeRect.top + rect.height / 2);
-    const spin = randomBetween(-40, 40);
+    // Two stages: first fly OVER the envelope to a point above its opening (in front of everything),
+    // then drop INTO it (between the back and the front, so the front pocket hides the letter)
+    const startX = rect.left - envelopeRect.left + rect.width / 2;
+    const startY = rect.top - envelopeRect.top + rect.height / 2;
+    const aboveX = width / 2 + randomBetween(-0.12, 0.12) * width - startX;
+    const aboveY = -height * 0.3 - startY;
+    const insideY = height * 0.8 - startY;
+    const spin = randomBetween(-25, 25);
     const delay = index * step;
-    setTimeout(() => playTone(PENTATONIC_NOTES[index % PENTATONIC_NOTES.length], 0.12, "triangle"), delay + 450);
+    setTimeout(() => playTone(PENTATONIC_NOTES[index % PENTATONIC_NOTES.length], 0.12, "triangle"), delay + 600);
     return flyer.animate(
       [
-        { transform: "translate(0, 0) rotate(0deg) scale(1)" },
-        { transform: `translate(0, -18px) rotate(${-spin / 3}deg) scale(1.12)`, offset: 0.15 },
-        { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 140}px) rotate(${spin}deg) scale(0.75)`, offset: 0.55 },
-        { transform: `translate(${dx}px, ${dy + 40}px) rotate(${spin * 2}deg) scale(0.3)` },
+        { transform: "translate(0, 0) rotate(0deg) scale(1)", zIndex: 6 },
+        { transform: `translate(0, -20px) rotate(${-spin / 2}deg) scale(1.1)`, zIndex: 6, offset: 0.12 },
+        { transform: `translate(${aboveX * 0.5}px, ${aboveY * 0.5 - 110}px) rotate(${spin}deg) scale(0.85)`, zIndex: 6, offset: 0.38 },
+        { transform: `translate(${aboveX}px, ${aboveY}px) rotate(${spin / 2}deg) scale(0.55)`, zIndex: 6, offset: 0.62 },
+        { transform: `translate(${aboveX}px, ${aboveY}px) rotate(${spin / 2}deg) scale(0.55)`, zIndex: 2, offset: 0.63, easing: "ease-in" },
+        { transform: `translate(${aboveX}px, ${insideY}px) rotate(0deg) scale(0.5)`, zIndex: 2 },
       ],
-      { duration: 850, delay, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "forwards" },
+      { duration: 1050, delay, easing: "ease-in-out", fill: "forwards" },
     ).finished;
   });
 
