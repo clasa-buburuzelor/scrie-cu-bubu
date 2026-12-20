@@ -28,7 +28,6 @@ const MASCOT_IMAGE_PATH = "img/bubu.png";
 const TILE_COLORS = ["#ff6b6b", "#f08c00", "#2f9e44", "#1c7ed6", "#7048e8", "#d6336c"];
 const PENTATONIC_NOTES = [523, 587, 659, 784, 880, 1047];
 
-const HELPER_FREE = "Apasă pe taste și scrie!";
 const HELPER_WORD = "Scrie cuvântul de pe ecran!";
 
 const ICON_ENTER_FULLSCREEN = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>`;
@@ -66,6 +65,7 @@ const fullscreenButton = document.getElementById("fullscreenButton");
 const clearButton = document.getElementById("clearButton");
 const clearConfirm = document.getElementById("clearConfirm");
 const sendButton = document.getElementById("sendButton");
+const tools = document.getElementById("tools");
 const mail = document.getElementById("mail");
 const mailBubu = document.getElementById("mailBubu");
 const mailBubble = document.getElementById("mailBubble");
@@ -214,11 +214,11 @@ function setMode(newMode) {
   typedText = mode === "free" ? loadFreeText() : "";
   inputLocked = false;
   freeModeButton.classList.toggle("active", mode === "free");
-  clearButton.classList.toggle("hidden", mode !== "free");
-  sendButton.classList.toggle("hidden", mode !== "free");
+  tools.classList.toggle("hidden", mode !== "free");
   wordModeButton.classList.toggle("active", mode === "word");
   wordPicture.classList.toggle("hidden", mode !== "word");
-  helperText.textContent = mode === "free" ? HELPER_FREE : HELPER_WORD;
+  helperText.classList.toggle("hidden", mode !== "word");
+  helperText.textContent = HELPER_WORD;
   showWord();
 }
 

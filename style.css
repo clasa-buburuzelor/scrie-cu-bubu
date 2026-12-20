@@ -132,19 +132,19 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1000px;
+  max-width: 1240px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 12px 20px 0;
+  gap: 12px 16px;
+  padding: 10px 20px 0;
 }
 
 .mascot-small { width: 72px; height: 72px; animation: wiggle 3s ease-in-out infinite; }
 
 .title {
-  flex: 1;
   margin: 0;
-  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
   font-weight: 800;
   line-height: 1;
   color: var(--ladybug-red);
@@ -165,13 +165,6 @@ body {
   flex-shrink: 0;
   box-shadow: 0 5px 0 #c9d6df;
 }
-@media (max-width: 520px) {
-  .top-bar { gap: 8px; padding: 10px 10px 0; }
-  .mascot-small { width: 52px; height: 52px; }
-  .round-button { width: 46px; height: 46px; font-size: 1.4rem; }
-  .sun { width: 120px; height: 120px; top: -50px; right: -50px; }
-  .paper-ladybug { width: 40px; height: 40px; top: -16px; }
-}
 .round-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9d6df; }
 
 @keyframes wiggle {
@@ -180,11 +173,10 @@ body {
 }
 
 .modes {
-  position: relative;
-  z-index: 1;
+  flex: 1;
   display: flex;
+  justify-content: center;
   gap: 14px;
-  margin-top: 14px;
 }
 
 .mode-button {
@@ -208,33 +200,54 @@ body {
   flex: 1;
   min-height: 0;
   width: 100%;
-  max-width: 1000px;
+  max-width: 1240px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: 10px 16px 16px;
+  padding: 14px 20px 20px;
 }
 
-/* Send button under the paper */
-.send-button {
+/* The paper takes all the room; the writing tools stand in a column beside it */
+.workspace {
+  width: 100%;
   display: flex;
+  gap: 20px;
+}
+.workspace:has(.board.writing) { flex: 1; min-height: 0; }
+.tools {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* send on top, sponge far below: hard to press by mistake */
   align-items: center;
-  gap: 12px;
-  padding: 10px 28px 10px 20px;
+  gap: 20px;
+  padding: 4px 0 8px;
+}
+.clear-button { width: 76px; height: 76px; font-size: 2.3rem; }
+
+/* Send button: a big envelope card beside the paper */
+.send-button {
+  width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px 16px;
   border: 0;
-  border-radius: 50px;
+  border-radius: 32px;
   font: inherit;
-  font-size: clamp(1.3rem, 3.4vw, 2rem);
+  font-size: 1.5rem;
   font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
   color: #fff;
   background: linear-gradient(to bottom, #ff6b81, var(--ladybug-red));
   box-shadow: 0 6px 0 #a3151c, 0 10px 24px rgba(232, 34, 43, 0.35);
   cursor: pointer;
   animation: invite 2.6s ease-in-out infinite;
 }
-.send-button svg { width: 1.6em; height: 1.2em; }
+.send-button svg { width: 72px; height: 54px; }
 .send-button:hover { scale: 1.05; }
 .send-button:active { transform: translateY(5px); box-shadow: 0 1px 0 #a3151c; }
 .send-button:disabled {
@@ -266,7 +279,7 @@ body {
   width: 100%;
   display: flex;
 }
-.paper:has(.board.writing) { flex: 1; min-height: 0; }
+.paper:has(.board.writing) { flex: 1; min-width: 0; min-height: 0; }
 .paper-ladybug {
   position: absolute;
   top: -22px;
@@ -574,4 +587,24 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .cloud, .mascot-small, .word-picture, .tile.next, .sun-rays, .flower, .paper-ladybug, .send-button { animation: none; }
+}
+
+/* Narrow screens: the mode buttons get their own row, the tools go under the paper */
+@media (max-width: 900px) {
+  .title { flex: 1; }
+  .modes { order: 3; flex-basis: 100%; }
+}
+@media (max-width: 760px) {
+  .workspace { flex-direction: column; gap: 12px; }
+  .tools { flex-direction: row; padding: 0; }
+  .send-button { width: auto; flex-direction: row; padding: 10px 24px; font-size: 1.3rem; }
+  .send-button svg { width: 44px; height: 33px; }
+}
+@media (max-width: 520px) {
+  .top-bar { gap: 8px; padding: 10px 10px 0; }
+  .mascot-small { width: 52px; height: 52px; }
+  .round-button { width: 46px; height: 46px; font-size: 1.4rem; }
+  .sun { width: 120px; height: 120px; top: -50px; right: -50px; }
+  .clear-button { width: 60px; height: 60px; font-size: 1.8rem; }
+  .paper-ladybug { width: 40px; height: 40px; top: -16px; }
 }
