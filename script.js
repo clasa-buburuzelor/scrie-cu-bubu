@@ -17,6 +17,8 @@ const SECRET_WORD = "BUBU";
 const SURPRISE_DURATION_MS = 7000;
 const NEXT_WORD_DELAY_MS = 2600;
 
+const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.free-text";
+
 const MIN_TILE_SCALE = 0.4;
 const TILE_SCALE_STEP = 0.05;
 
@@ -116,6 +118,7 @@ function renderBoard() {
   board.classList.toggle("writing", mode === "free");
 
   if (mode === "free") {
+    saveFreeText();
     renderFreeText();
     fitBoard();
     board.scrollTop = board.scrollHeight; // always follow the newest letter
@@ -131,6 +134,23 @@ function renderBoard() {
     const classes = isTyped ? (index === typedText.length - 1 ? "new" : "") : "empty" + (isNext ? " next" : "");
     board.append(createTile(character, index, classes));
   });
+}
+
+// The free text is kept on this computer, so a refresh or a mode switch does not lose it
+function saveFreeText() {
+  try {
+    localStorage.setItem(FREE_TEXT_STORAGE_KEY, typedText);
+  } catch {
+    // storage unavailable (private window): the game still works, just without saving
+  }
+}
+
+function loadFreeText() {
+  try {
+    return localStorage.getItem(FREE_TEXT_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
 }
 
 // Letters of one word sit in a group, so a word is never split across two lines
@@ -170,7 +190,7 @@ function fitBoard() {
 
 function setMode(newMode) {
   mode = newMode;
-  typedText = "";
+  typedText = mode === "free" ? loadFreeText() : "";
   inputLocked = false;
   freeModeButton.classList.toggle("active", mode === "free");
   wordModeButton.classList.toggle("active", mode === "word");
