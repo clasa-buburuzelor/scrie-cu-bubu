@@ -68,7 +68,7 @@ const wordModeButton = document.getElementById("wordModeButton");
 let mode = "free";
 let typedText = "";
 let wordIndex = 0;
-let soundEnabled = true;
+let soundEnabled = false; // off by default: a quiet classroom; the button turns it on
 let inputLocked = false;
 let surpriseTimer = null;
 
