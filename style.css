@@ -192,11 +192,19 @@ body {
 .tile.line-break { width: 100%; height: 0; border: 0; background: transparent; }
 .tile.space { width: calc(clamp(20px, 4vw, 40px) * var(--tile-scale, 1)); background: transparent; border: 0; }
 .tile.empty { background: rgba(255, 255, 255, 0.5); color: transparent; border: 4px dashed var(--tile-color); border-bottom-width: 4px; }
+.tile.cursor {
+  background: rgba(255, 255, 255, 0.6);
+  border: calc(4px * var(--tile-scale, 1)) dashed var(--tile-color);
+  animation: blink 1.1s ease-in-out infinite;
+}
 .tile.next { animation: pulse 1s ease-in-out infinite; background: #fff8d6; }
 
 @keyframes pop {
   from { scale: 0.2; rotate: -15deg; }
   to { scale: 1; rotate: 0deg; }
+}
+@keyframes blink {
+  50% { opacity: 0.2; }
 }
 @keyframes pulse {
   50% { scale: 1.08; }

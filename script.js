@@ -152,6 +152,10 @@ function renderFreeText() {
     word.append(tile);
     if (character === " ") word = null; // the space stays at the end of its word
   });
+
+  // The blinking cursor shows where the next letter will appear; inside a word it stays with it
+  const cursor = createTile("", typedText.length, "cursor");
+  (word || board).append(cursor);
 }
 
 // Shrink the letters step by step until the whole message fits on the board
