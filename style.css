@@ -477,6 +477,9 @@ body {
   from { opacity: 0; }
 }
 
+/* While the letter flies, the scenery behind the overlay stands still: all the power goes to the animation */
+.mail-open :is(.cloud, .sun-rays, .flower, .paper-ladybug, .mascot-small, .send-button) { animation-play-state: paused; }
+
 .mail-bubu {
   position: absolute;
   right: 5vw;

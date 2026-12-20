@@ -380,8 +380,8 @@ function celebrateWithBubu() {
   }
 
   mailBubble.classList.add("show");
-  launchConfetti(140);
-  setTimeout(() => launchConfetti(100), 900);
+  launchConfetti(110);
+  setTimeout(() => launchConfetti(70), 900);
 }
 
 async function sendLetterToBubu() {
@@ -389,6 +389,7 @@ async function sendLetterToBubu() {
   inputLocked = true;
   resetMail();
   mail.classList.remove("hidden");
+  document.body.classList.add("mail-open");
 
   // 1. Bubu comes in from the side and an open envelope appears
   mailBubu.animate([{ transform: "translateX(140%) rotate(20deg)" }, { transform: "translateX(0) rotate(0deg)" }],
@@ -418,6 +419,7 @@ async function sendLetterToBubu() {
 
   await mail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }).finished;
   mail.classList.add("hidden");
+  document.body.classList.remove("mail-open");
   resetMail();
   inputLocked = false;
 }
@@ -536,8 +538,27 @@ const canvas = document.getElementById("confettiCanvas");
 const canvasContext = canvas.getContext("2d");
 const CONFETTI_COLORS = ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#b197fc", "#f783ac"];
 const CONFETTI_EMOJIS = ["🐞", "⭐", "🌸", "🎈", "💖"];
+const EMOJI_SPRITE_SIZE = 48;
+const FRAME_MS = 1000 / 60; // speeds below are "per frame at 60 fps"
 let particles = [];
 let animationRunning = false;
+let lastConfettiTime = 0;
+
+// Drawing an emoji from the font is slow; draw each one once on a small canvas and reuse that picture
+const emojiSprites = new Map();
+function getEmojiSprite(emoji) {
+  if (!emojiSprites.has(emoji)) {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = EMOJI_SPRITE_SIZE * 1.25;
+    const context = sprite.getContext("2d");
+    context.font = EMOJI_SPRITE_SIZE + "px serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(emoji, sprite.width / 2, sprite.height / 2);
+    emojiSprites.set(emoji, sprite);
+  }
+  return emojiSprites.get(emoji);
+}
 
 function resizeCanvas() {
   canvas.width = window.innerWidth;
@@ -556,36 +577,41 @@ function launchConfetti(count) {
       rotation: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 0.25,
       color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-      emoji: isEmoji ? CONFETTI_EMOJIS[Math.floor(Math.random() * CONFETTI_EMOJIS.length)] : null,
+      sprite: isEmoji ? getEmojiSprite(CONFETTI_EMOJIS[Math.floor(Math.random() * CONFETTI_EMOJIS.length)]) : null,
     });
   }
   if (!animationRunning) {
     animationRunning = true;
+    lastConfettiTime = performance.now();
     requestAnimationFrame(drawConfetti);
   }
 }
 
-function drawConfetti() {
+function drawConfetti(now) {
+  // Move by the time that really passed, so a slow frame does not make the confetti jump or crawl
+  const steps = Math.min((now - lastConfettiTime) / FRAME_MS, 3);
+  lastConfettiTime = now;
+
+  canvasContext.setTransform(1, 0, 0, 1, 0, 0);
   canvasContext.clearRect(0, 0, canvas.width, canvas.height);
   particles = particles.filter((particle) => particle.y < canvas.height + 40);
 
-  particles.forEach((particle) => {
-    particle.x += particle.speedX;
-    particle.y += particle.speedY;
-    particle.rotation += particle.spin;
-    canvasContext.save();
-    canvasContext.translate(particle.x, particle.y);
-    canvasContext.rotate(particle.rotation);
-    if (particle.emoji) {
-      canvasContext.font = particle.size + "px serif";
-      canvasContext.textAlign = "center";
-      canvasContext.fillText(particle.emoji, 0, 0);
+  for (const particle of particles) {
+    particle.x += particle.speedX * steps;
+    particle.y += particle.speedY * steps;
+    particle.rotation += particle.spin * steps;
+    const cos = Math.cos(particle.rotation);
+    const sin = Math.sin(particle.rotation);
+    canvasContext.setTransform(cos, sin, -sin, cos, particle.x, particle.y);
+    if (particle.sprite) {
+      const drawSize = particle.size * 1.25; // the sprite has a margin around the emoji
+      canvasContext.drawImage(particle.sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
     } else {
       canvasContext.fillStyle = particle.color;
       canvasContext.fillRect(-particle.size / 2, -particle.size / 4, particle.size, particle.size / 2);
     }
-    canvasContext.restore();
-  });
+  }
+  canvasContext.setTransform(1, 0, 0, 1, 0, 0);
 
   if (particles.length > 0) {
     requestAnimationFrame(drawConfetti);
