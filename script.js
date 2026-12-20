@@ -11,6 +11,12 @@ const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.text." + BOARD_NAME;
 
 const MASCOT_IMAGE_PATH = "img/bubu.png";
 
+// Every letter sent to Bubu is also saved in a Google Form, together with the page (board) it came from
+const LETTER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeU75Dl75TKbs3HHV8LrVTQtUnmFKKNQMxTvYMox10app5Tfw/formResponse";
+const LETTER_FORM_URL_FIELD = "entry.450602029";
+const LETTER_FORM_MESSAGE_FIELD = "entry.1824955417";
+const LETTER_FORM_MAX_LENGTH = 1000; // the form refuses longer answers
+
 const TILE_COLORS = ["#ff6b6b", "#f08c00", "#2f9e44", "#1c7ed6", "#7048e8", "#d6336c"];
 const PENTATONIC_NOTES = [523, 587, 659, 784, 880, 1047];
 
@@ -198,6 +204,16 @@ function closeClearConfirm(shouldClear) {
 // ---------- Letter to Bubu ----------
 // The letters fly into an envelope, the envelope grows wings and flies to Bubu, Bubu celebrates
 
+// Sent in the background: the form gives no readable answer (no-cors), and a failure (offline) is ignored,
+// so the child always sees Bubu receive the letter
+function saveLetterToForm(text) {
+  const body = new URLSearchParams({
+    [LETTER_FORM_URL_FIELD]: window.location.href,
+    [LETTER_FORM_MESSAGE_FIELD]: text.trim().slice(0, LETTER_FORM_MAX_LENGTH),
+  });
+  fetch(LETTER_FORM_URL, { method: "POST", mode: "no-cors", body, keepalive: true }).catch(() => {});
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -353,6 +369,7 @@ function celebrateWithBubu() {
 async function sendLetterToBubu() {
   if (inputLocked || sendButton.disabled) return;
   inputLocked = true;
+  saveLetterToForm(typedText);
   resetMail();
   mail.classList.remove("hidden");
   document.body.classList.add("mail-open");
