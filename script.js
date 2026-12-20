@@ -30,6 +30,9 @@ const PENTATONIC_NOTES = [523, 587, 659, 784, 880, 1047];
 const HELPER_FREE = "Apasă pe taste și scrie!";
 const HELPER_WORD = "Scrie cuvântul de pe ecran!";
 
+const ICON_ENTER_FULLSCREEN = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>`;
+const ICON_EXIT_FULLSCREEN = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>`;
+
 const FALLBACK_BUBU_SVG = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <path d="M72 42 Q62 16 44 12 M128 42 Q138 16 156 12" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -58,6 +61,7 @@ const helperText = document.getElementById("helperText");
 const wordPicture = document.getElementById("wordPicture");
 const surprise = document.getElementById("surprise");
 const soundButton = document.getElementById("soundButton");
+const fullscreenButton = document.getElementById("fullscreenButton");
 const freeModeButton = document.getElementById("freeModeButton");
 const wordModeButton = document.getElementById("wordModeButton");
 
@@ -369,6 +373,24 @@ soundButton.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   soundButton.textContent = soundEnabled ? "🔊" : "🔇";
 });
+// Full screen hides the browser bar and tabs, so children are less likely to leave the game by accident
+function updateFullscreenButton() {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  fullscreenButton.innerHTML = isFullscreen ? ICON_EXIT_FULLSCREEN : ICON_ENTER_FULLSCREEN;
+  fullscreenButton.setAttribute("aria-label", isFullscreen ? "Ieși din ecran întreg" : "Ecran întreg");
+}
+
+if (document.fullscreenEnabled) {
+  fullscreenButton.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
+  updateFullscreenButton();
+} else {
+  fullscreenButton.classList.add("hidden"); // e.g. iPhone Safari has no full screen for pages
+}
+
 freeModeButton.addEventListener("click", () => setMode("free"));
 wordModeButton.addEventListener("click", () => setMode("word"));
 window.addEventListener("resize", () => {

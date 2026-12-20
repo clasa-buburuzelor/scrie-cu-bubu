@@ -84,6 +84,9 @@ body {
   border-radius: 50%;
   background: #fff;
   font-size: 1.8rem;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
   cursor: pointer;
   box-shadow: 0 5px 0 #c9d6df;
 }
