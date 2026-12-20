@@ -116,10 +116,7 @@ function renderBoard() {
   board.classList.toggle("writing", mode === "free");
 
   if (mode === "free") {
-    [...typedText].forEach((character, index) => {
-      const isNewest = index === typedText.length - 1;
-      board.append(createTile(character, index, isNewest ? "new" : ""));
-    });
+    renderFreeText();
     fitBoard();
     board.scrollTop = board.scrollHeight; // always follow the newest letter
     return;
@@ -133,6 +130,27 @@ function renderBoard() {
     const isNext = index === typedText.length;
     const classes = isTyped ? (index === typedText.length - 1 ? "new" : "") : "empty" + (isNext ? " next" : "");
     board.append(createTile(character, index, classes));
+  });
+}
+
+// Letters of one word sit in a group, so a word is never split across two lines
+function renderFreeText() {
+  let word = null;
+  [...typedText].forEach((character, index) => {
+    const isNewest = index === typedText.length - 1;
+    const tile = createTile(character, index, isNewest ? "new" : "");
+    if (character === "\n") {
+      board.append(tile);
+      word = null;
+      return;
+    }
+    if (!word) {
+      word = document.createElement("span");
+      word.className = "word";
+      board.append(word);
+    }
+    word.append(tile);
+    if (character === " ") word = null; // the space stays at the end of its word
   });
 }
 

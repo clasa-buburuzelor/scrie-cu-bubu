@@ -169,6 +169,13 @@ body {
 }
 
 /* --tile-scale shrinks the letters in free mode so a long message stays visible */
+.word {
+  display: flex;
+  flex-wrap: wrap; /* only a word longer than a whole line breaks */
+  gap: 8px;
+  max-width: 100%;
+}
+
 .tile {
   width: calc(clamp(46px, 10vw, 100px) * var(--tile-scale, 1));
   height: calc(clamp(60px, 13vw, 126px) * var(--tile-scale, 1));
