@@ -458,7 +458,7 @@ body.theme-christmas {
 }
 /* The wool hat sits low and wide, like a real one: it covers the whole top of the head */
 .bubu-beanie { left: 8%; top: -20%; width: 84%; rotate: -5deg; }
-.bubu-santa { left: 3%; top: -36%; width: 106%; rotate: -6deg; }
+.bubu-santa { left: 11%; top: -22%; width: 88%; rotate: -6deg; }
 
 /* Envelope colors come from the board theme */
 .env-inside { fill: var(--env-inside); }
