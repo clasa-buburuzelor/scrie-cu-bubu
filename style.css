@@ -132,7 +132,6 @@ body.theme-christmas {
   border-radius: 0 0 40px 40px;
 }
 
-/* Christmas: a moon and a garland of lights across the top */
 .moon {
   position: fixed;
   top: 18px;
@@ -144,51 +143,7 @@ body.theme-christmas {
   box-shadow: inset -14px -6px 0 #ffe8a1, 0 0 40px rgba(255, 249, 219, 0.6);
   z-index: 0;
 }
-.garland {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 30px;
-  display: flex;
-  justify-content: space-around;
-  z-index: 0;
-  pointer-events: none;
-}
-.garland::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 5px;
-  border-top: 2px solid #1b5e20;
-}
-.bulb {
-  position: relative;
-  top: 5px;
-  width: 11px;
-  height: 17px;
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  background: var(--bulb);
-  box-shadow: 0 0 10px var(--bulb);
-  animation: twinkle 2s ease-in-out infinite;
-}
-.bulb::before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 3px;
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: #495057;
-}
-
-@keyframes twinkle {
-  50% { opacity: 0.45; }
-}
-
-/* Hills at the bottom (and trees, a snowman...): drawn once, never animated */
+/* Hills at the bottom: drawn once, never animated */
 .scenery {
   position: fixed;
   left: 0;
@@ -199,33 +154,6 @@ body.theme-christmas {
   pointer-events: none;
 }
 .hills { position: absolute; inset: 0; width: 100%; height: 100%; }
-.scene-item { position: absolute; bottom: 1vh; }
-.tree-left { left: -10px; width: 130px; height: 184px; }
-.tree-right { right: -16px; width: 110px; height: 156px; }
-.pine-left { left: -6px; width: 100px; height: 162px; }
-.pine-left-small { left: 70px; bottom: 6vh; width: 64px; height: 104px; }
-.snowman-right { right: -8px; width: 110px; height: 165px; }
-
-/* Snowfall: a few white dots moved only with transform (cheap for the computer) */
-.snowfall {
-  position: fixed;
-  inset: 0;
-  z-index: 0; /* behind the paper: the snow never covers the letters */
-  overflow: hidden;
-  pointer-events: none;
-}
-.flake {
-  position: absolute;
-  top: -12px;
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0.85;
-  animation: fall linear infinite;
-}
-
-@keyframes fall {
-  to { transform: translate(var(--drift), calc(100vh + 24px)); }
-}
 
 /* Header */
 .top-bar {
@@ -240,7 +168,7 @@ body.theme-christmas {
   padding: 10px 20px 0;
 }
 
-.mascot-small { width: 72px; height: 72px; animation: wiggle 3s ease-in-out infinite; }
+.mascot-small { width: 72px; height: 72px; }
 
 .title {
   margin: 0;
@@ -266,7 +194,6 @@ body.theme-christmas {
   box-shadow: 0 5px 0 #c9d6df;
 }
 .round-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9d6df; }
-.home-button { text-decoration: none; }
 
 @keyframes wiggle {
   0%, 100% { rotate: -6deg; }
@@ -340,21 +267,38 @@ body.theme-christmas {
   width: 100%;
   display: flex;
 }
-.paper-deco {
+/* Decorations on the corners and edges of the paper (the paper fills the screen, so they stay visible).
+   They hang over the edge and sit in the margin, so they never hide the children's letters. */
+.deco {
   position: absolute;
-  top: -22px;
-  right: 26px;
-  width: 54px;
-  height: 54px;
-  rotate: 18deg;
-  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
+  width: var(--w);
+  height: var(--h);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px rgba(43, 45, 66, 0.2));
 }
-.theme-spring .paper-deco { animation: crawl 6s ease-in-out infinite; } /* only the ladybug crawls */
-
-@keyframes crawl {
-  0%, 70%, 100% { translate: 0 0; rotate: 18deg; }
-  80% { translate: -14px 2px; rotate: 6deg; }
-  90% { translate: -8px 0; rotate: 24deg; }
+.deco-tl { left: -20px; top: -22px; rotate: -14deg; }
+.deco-tr { right: -18px; top: -24px; rotate: 14deg; }
+.deco-bl { left: -26px; bottom: -14px; }
+.deco-br { right: -24px; bottom: -14px; }
+.deco.mirrored { transform: scaleX(-1); }
+/* Christmas: a string of lights along the top edge; winter: snow lying on the paper */
+.paper-garland, .paper-snow {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  z-index: 2;
+  pointer-events: none;
+  background-repeat: repeat-x;
+}
+.paper-garland { top: -16px; height: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 6 Q60 30 120 6' stroke='%231b5e20' stroke-width='2.5' fill='none'/%3E%3Crect x='27.5' y='13' width='5' height='4' rx='1' fill='%23495057'/%3E%3Cellipse cx='30' cy='23' rx='4.5' ry='6.5' fill='%23ff6b6b'/%3E%3Crect x='57.5' y='16' width='5' height='4' rx='1' fill='%23495057'/%3E%3Cellipse cx='60' cy='26' rx='4.5' ry='6.5' fill='%23ffd43b'/%3E%3Crect x='87.5' y='13' width='5' height='4' rx='1' fill='%23495057'/%3E%3Cellipse cx='90' cy='23' rx='4.5' ry='6.5' fill='%2351cf66'/%3E%3C/svg%3E"); }
+.paper-snow {
+  left: -4px;
+  right: -4px;
+  top: -14px;
+  height: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='30'%3E%3Cpath d='M0 14 Q10 2 22 11 Q34 0 46 10 Q58 1 70 11 Q76 6 80 14 V20 Q74 22 70 20 Q66 30 62 20 Q50 23 38 20 Q34 27 30 20 Q18 23 8 20 Q4 26 0 20 Z' fill='white'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 2px 1px rgba(77, 171, 247, 0.35));
 }
 
 .board {
@@ -494,7 +438,7 @@ body.theme-christmas {
 }
 
 /* While the letter flies, the scenery behind the overlay stands still: all the power goes to the animation */
-.mail-open :is(.flake, .bulb, .paper-deco, .mascot-small, .send-button) { animation-play-state: paused; }
+.mail-open .send-button { animation-play-state: paused; }
 
 .mail-bubu {
   position: absolute;
@@ -619,8 +563,7 @@ body.theme-christmas {
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascot-small, .paper-deco, .send-button, .bulb, .menu-icon { animation: none; }
-  .snowfall { display: none; }
+  .send-button { animation: none; }
 }
 
 /* ---------- Home page: one card per board ---------- */
@@ -643,7 +586,7 @@ body.home {
   justify-content: center;
   gap: 16px;
 }
-.home-mascot { width: 96px; height: 96px; object-fit: contain; animation: wiggle 3s ease-in-out infinite; }
+.home-mascot { width: 96px; height: 96px; object-fit: contain; }
 .home-hint {
   margin: 6px 0 22px;
   font-size: clamp(1.2rem, 3vw, 1.7rem);
@@ -678,7 +621,7 @@ body.home {
 .menu-card:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 .menu-card-christmas { --card: #fff0f0; --card-border: #c92a2a; --card-shadow: #7d1a1f; }
 .menu-card-winter { --card: #e8f5ff; --card-border: #3a7bd5; --card-shadow: #24518f; }
-.menu-icon { font-size: 4rem; line-height: 1.1; animation: wiggle 2.4s ease-in-out infinite; }
+.menu-icon { font-size: 4rem; line-height: 1.1; }
 .menu-title { font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: #e8222b; }
 .menu-sub { font-size: 1.05rem; font-weight: 600; color: #495057; }
 
@@ -693,5 +636,9 @@ body.home {
   .round-button { width: 46px; height: 46px; font-size: 1.4rem; }
   .sun { width: 120px; height: 120px; top: -50px; right: -50px; }
   .clear-button { margin-right: 0; }
-  .paper-deco { width: 40px; height: 40px; top: -16px; }
+  .deco { scale: 0.7; }
+  .deco-tl { transform-origin: 0 0; }
+  .deco-tr { transform-origin: 100% 0; }
+  .deco-bl { transform-origin: 0 100%; }
+  .deco-br { transform-origin: 100% 100%; }
 }

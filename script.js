@@ -8,7 +8,6 @@ const SPARKLE_COLORS = ["#ffd43b", "#fff3bf", "#ffe066", "#ffffff", "#ffa8a8"];
 // Each board (spring, Christmas, winter...) keeps its own text and its own confetti
 const BOARD_NAME = document.body.dataset.board || "primavara";
 const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.text." + BOARD_NAME;
-const SNOWFLAKE_COUNT = 28;
 
 const MASCOT_IMAGE_PATH = "img/bubu.png";
 
@@ -559,22 +558,6 @@ window.addEventListener("resize", resizeCanvas);
 
 loadMascot(document.getElementById("mascotSmall"));
 loadMascot(mailBubuImage);
-
-// Gentle snowfall on the winter boards: a few flakes moved by the GPU (transform only)
-const snowfall = document.querySelector(".snowfall");
-if (snowfall) {
-  for (let i = 0; i < SNOWFLAKE_COUNT; i++) {
-    const flake = document.createElement("span");
-    flake.className = "flake";
-    const size = randomBetween(4, 11);
-    flake.style.left = randomBetween(0, 100) + "%";
-    flake.style.width = flake.style.height = size + "px";
-    flake.style.setProperty("--drift", randomBetween(-60, 60) + "px");
-    flake.style.animationDuration = randomBetween(9, 18) + "s";
-    flake.style.animationDelay = -randomBetween(0, 18) + "s";
-    snowfall.append(flake);
-  }
-}
 resizeCanvas();
 typedText = loadFreeText();
 renderBoard();
