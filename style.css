@@ -1,6 +1,9 @@
 :root {
-  --sky-top: #8fd3ff;
-  --sky-bottom: #e6f7ff;
+  --sky-top: #74c0fc;
+  --sky-bottom: #e7f5ff;
+  --paper: #fffdf7;
+  --paper-line: rgba(77, 171, 247, 0.28);
+  --paper-margin: rgba(255, 107, 107, 0.45);
   --grass: #7ed957;
   --grass-dark: #4fb23a;
   --ladybug-red: #e8222b;
@@ -20,10 +23,8 @@ body {
   align-items: center;
   font-family: var(--font-main);
   color: var(--ink);
-  background:
-    radial-gradient(circle at 90% 8%, var(--sun) 0 55px, transparent 56px),
-    linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 62%, var(--grass) 62.1%);
-  overflow-x: hidden;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 70%);
+  overflow: hidden;
 }
 
 .hidden { display: none !important; }
@@ -48,6 +49,79 @@ body {
 .cloud::after { width: 46px; height: 46px; top: -20px; left: 70px; }
 .cloud-one { top: 14%; left: -160px; }
 .cloud-two { top: 30%; left: -160px; animation-delay: -30s; transform: scale(0.7); }
+.cloud-three { top: 6%; left: -160px; animation-duration: 85s; animation-delay: -55s; transform: scale(0.5); opacity: 0.75; }
+
+.svg-defs { position: absolute; }
+
+/* Sun: slowly turning rays and a smiling face */
+.sun {
+  position: fixed;
+  top: -40px;
+  right: -40px;
+  width: 200px;
+  height: 200px;
+  z-index: 0;
+}
+.sun-rays {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 212, 59, 0.55) 0 10deg, transparent 10deg 30deg);
+  mask: radial-gradient(circle, transparent 40%, #000 41%, #000 60%, transparent 70%);
+  animation: spin 40s linear infinite;
+}
+.sun-face {
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 46%, var(--ink) 0 4px, transparent 5px),
+    radial-gradient(circle at 62% 46%, var(--ink) 0 4px, transparent 5px),
+    radial-gradient(circle at 30% 62%, rgba(255, 143, 163, 0.8) 0 7px, transparent 8px),
+    radial-gradient(circle at 70% 62%, rgba(255, 143, 163, 0.8) 0 7px, transparent 8px),
+    var(--sun);
+  box-shadow: 0 0 0 10px rgba(255, 212, 59, 0.35), 0 0 60px rgba(255, 212, 59, 0.8);
+}
+.sun-face::after {
+  content: "";
+  position: absolute;
+  left: 38%;
+  top: 58%;
+  width: 24%;
+  height: 12%;
+  border: 3px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 40px 40px;
+}
+
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+
+/* Rolling hills with swaying flowers at the bottom of the screen */
+.scenery {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38vh;
+  z-index: 0;
+  pointer-events: none;
+}
+.hills { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flower {
+  position: absolute;
+  bottom: 2vh;
+  width: var(--size);
+  height: calc(var(--size) * 2);
+  transform-origin: 50% 100%;
+  animation: sway 4s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { rotate: -5deg; }
+  50% { rotate: 5deg; }
+}
 
 @keyframes drift {
   to { translate: calc(100vw + 340px) 0; }
@@ -95,6 +169,8 @@ body {
   .top-bar { gap: 8px; padding: 10px 10px 0; }
   .mascot-small { width: 52px; height: 52px; }
   .round-button { width: 46px; height: 46px; font-size: 1.4rem; }
+  .sun { width: 120px; height: 120px; top: -50px; right: -50px; }
+  .paper-ladybug { width: 40px; height: 40px; top: -16px; }
 }
 .round-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9d6df; }
 
@@ -148,7 +224,32 @@ body {
   50% { translate: 0 -10px; }
 }
 
+/* The board is a sheet of paper; a ladybug sits on its corner */
+.paper {
+  position: relative;
+  width: 100%;
+  display: flex;
+}
+.paper:has(.board.writing) { flex: 1; min-height: 0; }
+.paper-ladybug {
+  position: absolute;
+  top: -22px;
+  right: 26px;
+  width: 54px;
+  height: 54px;
+  rotate: 18deg;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
+  animation: crawl 6s ease-in-out infinite;
+}
+
+@keyframes crawl {
+  0%, 70%, 100% { translate: 0 0; rotate: 18deg; }
+  80% { translate: -14px 2px; rotate: 6deg; }
+  90% { translate: -8px 0; rotate: 24deg; }
+}
+
 .board {
+  --row-height: calc(clamp(60px, 13vw, 126px) * var(--tile-scale, 1) + 8px);
   min-height: 130px;
   width: 100%;
   display: flex;
@@ -156,11 +257,12 @@ body {
   justify-content: center;
   align-content: center;
   gap: 8px;
-  padding: 14px;
-  border: 5px dashed #fff;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.55);
+  padding: 18px;
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: 0 8px 0 rgba(43, 45, 66, 0.12), 0 18px 40px rgba(43, 45, 66, 0.18);
 }
+/* Notebook look: a red margin and one blue line under every row of letters */
 .board.writing {
   --tile-scale: 0.62; /* one fixed size: letters never change while writing */
   flex: 1;
@@ -168,7 +270,16 @@ body {
   justify-content: flex-start;
   align-content: flex-start;
   overflow-y: auto;
+  padding-left: clamp(36px, 6vw, 64px);
+  background:
+    linear-gradient(to right, transparent calc(clamp(36px, 6vw, 64px) - 14px), var(--paper-margin) calc(clamp(36px, 6vw, 64px) - 14px) calc(clamp(36px, 6vw, 64px) - 11px), transparent 0) 0 0 / 100% 100% no-repeat local,
+    linear-gradient(to bottom, transparent calc(100% - 2px), var(--paper-line) 0) 0 14px / 100% var(--row-height) local,
+    var(--paper);
+  row-gap: 0; /* rows are spaced by the tiles' own margin, so a line break adds no extra space */
 }
+.board.writing .word { row-gap: 0; }
+.board.writing .tile { margin-bottom: 8px; }
+.board.writing .tile.line-break { margin-bottom: 0; }
 .board.shake { animation: shake 0.35s; }
 
 @keyframes shake {
@@ -187,6 +298,7 @@ body {
 }
 
 .tile {
+  box-shadow: 0 2px 6px rgba(43, 45, 66, 0.1);
   width: calc(clamp(46px, 10vw, 100px) * var(--tile-scale, 1));
   height: calc(clamp(60px, 13vw, 126px) * var(--tile-scale, 1));
   display: grid;
@@ -199,11 +311,12 @@ body {
   border-bottom: calc(8px * var(--tile-scale, 1)) solid var(--tile-color);
 }
 .tile.new { animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.tile.line-break { width: 100%; height: 0; border: 0; background: transparent; }
-.tile.space { width: calc(clamp(20px, 4vw, 40px) * var(--tile-scale, 1)); background: transparent; border: 0; }
-.tile.empty { background: rgba(255, 255, 255, 0.5); color: transparent; border: 4px dashed var(--tile-color); border-bottom-width: 4px; }
+.tile.line-break { width: 100%; height: 0; border: 0; background: transparent; box-shadow: none; }
+.tile.space { width: calc(clamp(20px, 4vw, 40px) * var(--tile-scale, 1)); background: transparent; border: 0; box-shadow: none; }
+.tile.empty { box-shadow: none; background: rgba(255, 255, 255, 0.5); color: transparent; border: 4px dashed var(--tile-color); border-bottom-width: 4px; }
 .tile.cursor {
   background: rgba(255, 255, 255, 0.6);
+  box-shadow: none;
   border: calc(4px * var(--tile-scale, 1)) dashed var(--tile-color);
   animation: blink 1.1s ease-in-out infinite;
 }
@@ -225,7 +338,7 @@ body {
   50% { scale: 1.08; }
 }
 
-.helper-text { margin: 0; font-size: clamp(1rem, 2.6vw, 1.4rem); font-weight: 600; color: #fff; text-shadow: 1px 1px 0 var(--grass-dark); }
+.helper-text { margin: 0; font-size: clamp(1rem, 2.6vw, 1.4rem); font-weight: 600; color: #fff; text-shadow: 0 2px 0 var(--grass-dark), 0 0 8px rgba(43, 45, 66, 0.35); }
 
 /* Surprise overlay */
 .surprise {
@@ -313,5 +426,5 @@ body {
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .mascot-small, .word-picture, .tile.next { animation: none; }
+  .cloud, .mascot-small, .word-picture, .tile.next, .sun-rays, .flower, .paper-ladybug { animation: none; }
 }
