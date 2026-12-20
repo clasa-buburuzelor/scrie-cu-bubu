@@ -65,36 +65,23 @@
   <header class="top-bar">
     <img id="mascotSmall" class="mascot-small" alt="Bubu">
     <h1 class="title">Scrie cu Bubu!</h1>
-    <nav class="modes">
-      <button id="freeModeButton" class="mode-button active" type="button">✏️ Scrie liber</button>
-      <button id="wordModeButton" class="mode-button" type="button">🎯 Cuvinte</button>
-    </nav>
+    <div class="send-area">
+      <button id="sendButton" class="send-button" type="button" disabled>
+        <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="4" fill="#fff"/><path d="M3 4 L16 14 L29 4" fill="none" stroke="#e8222b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Trimite lui Bubu</span>
+      </button>
+    </div>
+    <button id="clearButton" class="round-button clear-button" type="button" aria-label="Șterge tot">🧽</button>
     <button id="fullscreenButton" class="round-button" type="button" aria-label="Ecran întreg"></button>
     <button id="soundButton" class="round-button" type="button" aria-label="Pornește sau oprește sunetul">🔇</button>
   </header>
 
   <main class="stage">
-    <div id="wordPicture" class="word-picture hidden" aria-hidden="true"></div>
-    <div class="workspace">
-      <div class="paper">
-        <div id="board" class="board" aria-live="polite"></div>
-        <svg class="paper-ladybug" viewBox="0 0 60 60" aria-hidden="true"><use href="#ladybug"/></svg>
-      </div>
-      <div id="tools" class="tools">
-        <button id="sendButton" class="send-button" type="button" disabled>
-          <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="4" fill="#fff"/><path d="M3 4 L16 14 L29 4" fill="none" stroke="#e8222b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Trimite lui Bubu</span>
-        </button>
-        <button id="clearButton" class="round-button clear-button" type="button" aria-label="Șterge tot">🧽</button>
-      </div>
+    <div class="paper">
+      <div id="board" class="board writing" aria-live="polite"></div>
+      <svg class="paper-ladybug" viewBox="0 0 60 60" aria-hidden="true"><use href="#ladybug"/></svg>
     </div>
-    <p id="helperText" class="helper-text"></p>
   </main>
-
-  <div id="surprise" class="surprise hidden" role="dialog" aria-label="Surpriză de la Bubu">
-    <img id="bubuImage" class="bubu-image" alt="Bubu, buburuza">
-    <p class="surprise-text">Bravo! Ai găsit-o pe Bubu!</p>
-  </div>
 
   <div id="clearConfirm" class="confirm hidden" role="dialog" aria-label="Ștergem tot?">
     <div class="confirm-card">

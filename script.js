@@ -1,25 +1,9 @@
 "use strict";
 
-const WORDS = [
-  { text: "MAMA", picture: "👩" },
-  { text: "TATA", picture: "👨" },
-  { text: "BUBU", picture: "🐞" },
-  { text: "CASA", picture: "🏠" },
-  { text: "MAR", picture: "🍎" },
-  { text: "SOARE", picture: "☀️" },
-  { text: "FLOARE", picture: "🌸" },
-  { text: "MINGE", picture: "⚽" },
-  { text: "PISICA", picture: "🐱" },
-  { text: "CAINE", picture: "🐶" },
-];
-
-const SECRET_WORD = "BUBU";
-const SURPRISE_DURATION_MS = 7000;
 const CLEAR_ANIMATION_MS = 450;
 const MAIL_CELEBRATION_MS = 3400;
 const HEART_COLORS = ["#e8222b", "#ff6b81", "#f783ac", "#ff8fa3", "#d6336c"];
 const SPARKLE_COLORS = ["#ffd43b", "#fff3bf", "#ffe066", "#ffffff", "#ffa8a8"];
-const NEXT_WORD_DELAY_MS = 2600;
 
 const FREE_TEXT_STORAGE_KEY = "scrie-cu-bubu.free-text";
 
@@ -27,8 +11,6 @@ const MASCOT_IMAGE_PATH = "img/bubu.png";
 
 const TILE_COLORS = ["#ff6b6b", "#f08c00", "#2f9e44", "#1c7ed6", "#7048e8", "#d6336c"];
 const PENTATONIC_NOTES = [523, 587, 659, 784, 880, 1047];
-
-const HELPER_WORD = "Scrie cuvântul de pe ecran!";
 
 const ICON_ENTER_FULLSCREEN = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>`;
 const ICON_EXIT_FULLSCREEN = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>`;
@@ -57,29 +39,20 @@ function loadMascot(imageElement) {
 }
 
 const board = document.getElementById("board");
-const helperText = document.getElementById("helperText");
-const wordPicture = document.getElementById("wordPicture");
-const surprise = document.getElementById("surprise");
 const soundButton = document.getElementById("soundButton");
 const fullscreenButton = document.getElementById("fullscreenButton");
 const clearButton = document.getElementById("clearButton");
 const clearConfirm = document.getElementById("clearConfirm");
 const sendButton = document.getElementById("sendButton");
-const tools = document.getElementById("tools");
 const mail = document.getElementById("mail");
 const mailBubu = document.getElementById("mailBubu");
 const mailBubble = document.getElementById("mailBubble");
 const envelope = document.getElementById("envelope");
 const envelopeLetters = document.getElementById("envelopeLetters");
-const freeModeButton = document.getElementById("freeModeButton");
-const wordModeButton = document.getElementById("wordModeButton");
 
-let mode = "free";
 let typedText = "";
-let wordIndex = 0;
 let soundEnabled = false; // off by default: a quiet classroom; the button turns it on
 let inputLocked = false;
-let surpriseTimer = null;
 
 let audioContext = null;
 
@@ -101,10 +74,6 @@ function playTone(frequency, duration = 0.15, type = "sine", delay = 0) {
 function playKeySound() {
   const note = PENTATONIC_NOTES[Math.floor(Math.random() * PENTATONIC_NOTES.length)];
   playTone(note, 0.18, "triangle");
-}
-
-function playWrongSound() {
-  playTone(180, 0.25, "sawtooth");
 }
 
 function playClearSound() {
@@ -148,26 +117,13 @@ function createTile(character, index, extraClass = "") {
 
 function renderBoard() {
   board.replaceChildren();
-  board.classList.toggle("writing", mode === "free");
-
-  if (mode === "free") {
-    saveFreeText();
-    sendButton.disabled = !/[\p{L}\p{N}]/u.test(typedText); // nothing to send yet
-    renderFreeText();
-    board.scrollTop = board.scrollHeight; // always follow the newest letter
-    return;
-  }
-
-  const target = WORDS[wordIndex].text;
-  [...target].forEach((character, index) => {
-    const isTyped = index < typedText.length;
-    const isNext = index === typedText.length;
-    const classes = isTyped ? (index === typedText.length - 1 ? "new" : "") : "empty" + (isNext ? " next" : "");
-    board.append(createTile(character, index, classes));
-  });
+  saveFreeText();
+  sendButton.disabled = !/[\p{L}\p{N}]/u.test(typedText); // nothing to send yet
+  renderFreeText();
+  board.scrollTop = board.scrollHeight; // always follow the newest letter
 }
 
-// The free text is kept on this computer, so a refresh or a mode switch does not lose it
+// The text is kept on this computer, so a refresh does not lose it
 function saveFreeText() {
   try {
     localStorage.setItem(FREE_TEXT_STORAGE_KEY, typedText);
@@ -209,22 +165,9 @@ function renderFreeText() {
   (word || board).append(cursor);
 }
 
-function setMode(newMode) {
-  mode = newMode;
-  typedText = mode === "free" ? loadFreeText() : "";
-  inputLocked = false;
-  freeModeButton.classList.toggle("active", mode === "free");
-  tools.classList.toggle("hidden", mode !== "free");
-  wordModeButton.classList.toggle("active", mode === "word");
-  wordPicture.classList.toggle("hidden", mode !== "word");
-  helperText.classList.toggle("hidden", mode !== "word");
-  helperText.textContent = HELPER_WORD;
-  showWord();
-}
-
 // Before wiping, ask with two big picture buttons (check / cross) that even non-readers understand
 function askToClear() {
-  if (mode !== "free" || inputLocked || typedText === "") return;
+  if (inputLocked || typedText === "") return;
   inputLocked = true;
   clearConfirm.classList.remove("hidden");
   playTone(659, 0.15, "triangle");
@@ -385,7 +328,7 @@ function celebrateWithBubu() {
 }
 
 async function sendLetterToBubu() {
-  if (mode !== "free" || inputLocked || sendButton.disabled) return;
+  if (inputLocked || sendButton.disabled) return;
   inputLocked = true;
   resetMail();
   mail.classList.remove("hidden");
@@ -426,7 +369,7 @@ async function sendLetterToBubu() {
 
 // The sponge wipes the whole board at once: the letters spin away, then a fresh page
 function clearFreeText() {
-  if (mode !== "free" || inputLocked || typedText === "") return;
+  if (inputLocked || typedText === "") return;
   inputLocked = true;
   playClearSound();
   board.classList.add("clearing");
@@ -438,18 +381,6 @@ function clearFreeText() {
   }, CLEAR_ANIMATION_MS);
 }
 
-function showWord() {
-  if (mode === "word") wordPicture.textContent = WORDS[wordIndex].picture;
-  renderBoard();
-}
-
-function goToNextWord() {
-  wordIndex = (wordIndex + 1) % WORDS.length;
-  typedText = "";
-  inputLocked = false;
-  showWord();
-}
-
 function handleKey(key) {
   if (inputLocked) return;
 
@@ -459,7 +390,7 @@ function handleKey(key) {
     return;
   }
 
-  if (key === "Enter" && mode === "free") {
+  if (key === "Enter") {
     if (typedText.length > 0 && !typedText.endsWith("\n")) {
       typedText += "\n";
       renderBoard();
@@ -467,7 +398,7 @@ function handleKey(key) {
     return;
   }
 
-  if (key === " " && mode === "free") {
+  if (key === " ") {
     if (typedText.length > 0 && !typedText.endsWith(" ") && !typedText.endsWith("\n")) {
       typedText += " ";
       renderBoard();
@@ -478,60 +409,9 @@ function handleKey(key) {
   // One printable character: letter, digit, punctuation mark or symbol
   if (!/^[\p{L}\p{N}\p{P}\p{S}]$/u.test(key)) return;
 
-  const letter = key.toUpperCase();
-
-  if (mode === "free") {
-    typedText += letter;
-    playKeySound();
-    renderBoard();
-    return;
-  }
-
-  const target = WORDS[wordIndex].text;
-  if (letter !== target[typedText.length]) {
-    playWrongSound();
-    board.classList.remove("shake");
-    void board.offsetWidth; // restart the animation
-    board.classList.add("shake");
-    return;
-  }
-
-  typedText += letter;
+  typedText += key.toUpperCase();
   playKeySound();
   renderBoard();
-
-  if (typedText === target) finishWord(target);
-}
-
-function finishWord(target) {
-  inputLocked = true;
-  if (target === SECRET_WORD) {
-    showSurprise(() => goToNextWord());
-    return;
-  }
-  playCelebrationSound();
-  launchConfetti(110);
-  setTimeout(goToNextWord, NEXT_WORD_DELAY_MS);
-}
-
-function showSurprise(onClose) {
-  inputLocked = true;
-  surprise.classList.remove("hidden");
-  playCelebrationSound();
-  launchConfetti(160);
-  setTimeout(() => launchConfetti(120), 900);
-  setTimeout(() => launchConfetti(120), 1800);
-
-  const close = () => {
-    clearTimeout(surpriseTimer);
-    surprise.classList.add("hidden");
-    surprise.onclick = null;
-    inputLocked = false;
-    if (onClose) onClose();
-  };
-
-  surprise.onclick = close;
-  surpriseTimer = setTimeout(close, SURPRISE_DURATION_MS);
 }
 
 const canvas = document.getElementById("confettiCanvas");
@@ -658,8 +538,6 @@ document.getElementById("confirmNoButton").addEventListener("click", () => close
 clearConfirm.addEventListener("click", (event) => {
   if (event.target === clearConfirm) closeClearConfirm(false); // a click beside the card keeps the text
 });
-freeModeButton.addEventListener("click", () => setMode("free"));
-wordModeButton.addEventListener("click", () => setMode("word"));
 // A clicked button must not keep the focus: the next Space or Enter would press it again
 document.addEventListener("click", (event) => {
   const button = event.target.closest("button");
@@ -668,7 +546,7 @@ document.addEventListener("click", (event) => {
 window.addEventListener("resize", resizeCanvas);
 
 loadMascot(document.getElementById("mascotSmall"));
-loadMascot(document.getElementById("bubuImage"));
 loadMascot(mailBubu);
 resizeCanvas();
-setMode("free");
+typedText = loadFreeText();
+renderBoard();
