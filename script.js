@@ -15,7 +15,18 @@ const MASCOT_IMAGE_PATH = "img/bubu.png";
 const LETTER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeU75Dl75TKbs3HHV8LrVTQtUnmFKKNQMxTvYMox10app5Tfw/formResponse";
 const LETTER_FORM_URL_FIELD = "entry.450602029";
 const LETTER_FORM_MESSAGE_FIELD = "entry.1824955417";
-const LETTER_FORM_MAX_LENGTH = 1000; // the form refuses longer answers
+// The paper holds at most this many characters (spaces and new lines included); the form also refuses
+// answers over 1000 characters (Response validation), a safety net above this limit
+const MAX_LETTERS = 500;
+// A hidden answer the form checks (Response validation → Regular expression → Matches): an answer
+// typed straight into the form, without the game, does not know it and is refused.
+// Empty field code = the form has no such question yet, nothing is sent for it
+const LETTER_FORM_KEY_FIELD = "";
+const LETTER_FORM_KEY = "bubu-1d441284";
+// Letters go to the form only from the real site, never from a copy opened on a computer (tests)
+const REAL_SITE_DOMAIN = "infoticedu.ro";
+// The last letter sent, so the same letter sent again (the child presses send twice) arrives only once
+const LAST_SENT_STORAGE_KEY = "scrie-cu-bubu.last-sent." + BOARD_NAME;
 
 const TILE_COLORS = ["#ff6b6b", "#f08c00", "#2f9e44", "#1c7ed6", "#7048e8", "#d6336c"];
 const PENTATONIC_NOTES = [523, 587, 659, 784, 880, 1047];
@@ -207,11 +218,31 @@ function closeClearConfirm(shouldClear) {
 // Sent in the background: the form gives no readable answer (no-cors), and a failure (offline) is ignored,
 // so the child always sees Bubu receive the letter
 function saveLetterToForm(text) {
+  const message = text.trim().slice(0, MAX_LETTERS);
+  if (!isRealSite() || isSameAsLastSent(message)) return;
   const body = new URLSearchParams({
     [LETTER_FORM_URL_FIELD]: window.location.href,
-    [LETTER_FORM_MESSAGE_FIELD]: text.trim().slice(0, LETTER_FORM_MAX_LENGTH),
+    [LETTER_FORM_MESSAGE_FIELD]: message,
   });
+  if (LETTER_FORM_KEY_FIELD) body.set(LETTER_FORM_KEY_FIELD, LETTER_FORM_KEY);
   fetch(LETTER_FORM_URL, { method: "POST", mode: "no-cors", body, keepalive: true }).catch(() => {});
+}
+
+function isRealSite() {
+  const host = window.location.hostname;
+  return window.location.protocol === "https:" && (host === REAL_SITE_DOMAIN || host.endsWith("." + REAL_SITE_DOMAIN));
+}
+
+// Spaces and new lines do not count: "BUBU TE IUBESC" and "BUBU\nTE IUBESC" are the same letter
+function isSameAsLastSent(message) {
+  const normalized = message.replace(/\s+/g, " ");
+  try {
+    if (sessionStorage.getItem(LAST_SENT_STORAGE_KEY) === normalized) return true;
+    sessionStorage.setItem(LAST_SENT_STORAGE_KEY, normalized);
+  } catch {
+    // storage unavailable: every letter is sent
+  }
+  return false;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -423,6 +454,7 @@ function clearFreeText() {
 
 function handleKey(key) {
   if (inputLocked) return;
+  const paperFull = typedText.length >= MAX_LETTERS;
 
   if (key === "Backspace") {
     typedText = typedText.slice(0, -1);
@@ -431,7 +463,7 @@ function handleKey(key) {
   }
 
   if (key === "Enter") {
-    if (typedText.length > 0 && !typedText.endsWith("\n")) {
+    if (!paperFull && typedText.length > 0 && !typedText.endsWith("\n")) {
       typedText += "\n";
       renderBoard();
     }
@@ -439,7 +471,7 @@ function handleKey(key) {
   }
 
   if (key === " ") {
-    if (typedText.length > 0 && !typedText.endsWith(" ") && !typedText.endsWith("\n")) {
+    if (!paperFull && typedText.length > 0 && !typedText.endsWith(" ") && !typedText.endsWith("\n")) {
       typedText += " ";
       renderBoard();
     }
@@ -448,6 +480,10 @@ function handleKey(key) {
 
   // One printable character: letter, digit, punctuation mark or symbol
   if (!/^[\p{L}\p{N}\p{P}\p{S}]$/u.test(key)) return;
+  if (paperFull) {
+    playTone(196, 0.2, "triangle"); // a low "bonk": the paper is full
+    return;
+  }
 
   typedText += key.toUpperCase();
   playKeySound();
@@ -589,5 +625,5 @@ loadMascot(document.getElementById("mascotSmall"));
 loadMascot(mailBubuImage);
 resizeCanvas();
 removeOldSavedTexts();
-typedText = loadFreeText();
+typedText = loadFreeText().slice(0, MAX_LETTERS);
 renderBoard();
