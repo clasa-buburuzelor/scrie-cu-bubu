@@ -187,7 +187,6 @@ function handleKey(key) {
     typedText += letter;
     playKeySound();
     renderBoard();
-    if (typedText.endsWith(SECRET_WORD)) showSurprise();
     return;
   }
 
