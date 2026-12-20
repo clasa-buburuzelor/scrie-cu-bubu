@@ -126,18 +126,30 @@ function renderBoard() {
   board.scrollTop = board.scrollHeight; // always follow the newest letter
 }
 
-// The text is kept on this computer, so a refresh does not lose it
+// The text lives in sessionStorage: it survives a refresh (F5, an accidental reload),
+// but the browser deletes it when the tab or the browser is closed, so the next child starts clean
 function saveFreeText() {
   try {
-    localStorage.setItem(FREE_TEXT_STORAGE_KEY, typedText);
+    sessionStorage.setItem(FREE_TEXT_STORAGE_KEY, typedText);
   } catch {
     // storage unavailable (private window): the game still works, just without saving
   }
 }
 
+// Older versions kept the text in localStorage, where it never went away: clean it up once
+function removeOldSavedTexts() {
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith("scrie-cu-bubu."))
+      .forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // storage unavailable: nothing to clean
+  }
+}
+
 function loadFreeText() {
   try {
-    return localStorage.getItem(FREE_TEXT_STORAGE_KEY) || "";
+    return sessionStorage.getItem(FREE_TEXT_STORAGE_KEY) || "";
   } catch {
     return "";
   }
@@ -559,5 +571,6 @@ window.addEventListener("resize", resizeCanvas);
 loadMascot(document.getElementById("mascotSmall"));
 loadMascot(mailBubuImage);
 resizeCanvas();
+removeOldSavedTexts();
 typedText = loadFreeText();
 renderBoard();
